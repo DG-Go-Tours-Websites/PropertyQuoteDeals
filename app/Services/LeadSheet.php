@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Enquiry;
+use App\Models\Setting;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -22,9 +24,69 @@ class LeadSheet
         'crm_status', 'marketing_consent', 'consent_version', 'consented_at', 'ip', 'user_agent',
     ];
 
+    /** Saved on the admin "Google Sheet log" page, or LEAD_SHEET_URL in .env. */
+    public function url(): ?string
+    {
+        return Setting::get('lead_sheet_url') ?: config('services.lead_sheet.url');
+    }
+
+    /** Kept encrypted in the settings table and never shown again. */
+    public function secret(): ?string
+    {
+        if ($stored = Setting::get('lead_sheet_secret')) {
+            try {
+                return Crypt::decryptString($stored);
+            } catch (\Throwable) {
+                return null;
+            }
+        }
+
+        return config('services.lead_sheet.secret');
+    }
+
     public function configured(): bool
     {
-        return filled(config('services.lead_sheet.url')) && filled(config('services.lead_sheet.secret'));
+        return filled($this->url()) && filled($this->secret());
+    }
+
+    public function save(string $url, ?string $secret): void
+    {
+        Setting::put('lead_sheet_url', $url);
+        if (filled($secret)) {
+            Setting::put('lead_sheet_secret', Crypt::encryptString($secret));
+        }
+    }
+
+    public function disconnect(): void
+    {
+        Setting::put('lead_sheet_url', null);
+        Setting::put('lead_sheet_secret', null);
+    }
+
+    /** Adds one labelled row to a "Connection test" tab. Returns [worked, plain-English message]. */
+    public function test(): array
+    {
+        try {
+            $response = Http::asJson()->timeout(20)->post($this->url(), [
+                'secret' => $this->secret(),
+                'tab' => 'Connection test',
+                'columns' => ['reference', 'sent', 'message'],
+                'row' => ['reference' => 'TEST-'.now()->format('YmdHis'), 'sent' => now()->timezone('Europe/Dublin')->format('Y-m-d H:i:s'), 'message' => 'Test row from the Property Quote Deals admin. Safe to delete.'],
+            ]);
+        } catch (\Throwable $e) {
+            return [false, 'Could not reach that address: '.substr($e->getMessage(), 0, 160)];
+        }
+
+        if ($response->json('ok') === true) {
+            return [true, 'It worked. A row was added to the "Connection test" tab of your sheet.'];
+        }
+        if (is_array($response->json())) {
+            $error = (string) $response->json('error');
+
+            return [false, str_contains($error, 'bad secret') ? 'The secret does not match the one in the script. Check both for extra spaces.' : 'The script answered with an error: '.substr($error, 0, 200)];
+        }
+
+        return [false, 'That address did not answer like the script (HTTP '.$response->status().'). Check the web app is deployed with "Who has access" set to Anyone, and that the address ends in /exec. After editing the script, create a new version under Manage deployments.'];
     }
 
     /** The tab a lead goes to: one per service, so pest control and drain cleaning stay apart. */
@@ -95,8 +157,8 @@ class LeadSheet
     /** Throws on failure. */
     public function append(Enquiry $enquiry): void
     {
-        $response = Http::asJson()->timeout(20)->post(config('services.lead_sheet.url'), [
-            'secret' => config('services.lead_sheet.secret'),
+        $response = Http::asJson()->timeout(20)->post($this->url(), [
+            'secret' => $this->secret(),
             'tab' => $this->tab($enquiry),
             'columns' => self::COLUMNS,
             'row' => $this->row($enquiry),

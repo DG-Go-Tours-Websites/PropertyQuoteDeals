@@ -269,6 +269,65 @@ class SiteTest extends TestCase
         $this->assertSame('Aoife Murphy', $enquiry->full_name);
     }
 
+    public function test_the_sheet_can_be_connected_and_tested_from_the_admin(): void
+    {
+        $url = 'https://script.google.com/macros/s/AKfycbTEST123/exec';
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        $page = 'http://localhost/admin/lead-sheet';
+
+        $this->get($page)->assertOk()->assertSee('OFF')->assertSee('Pest Control');
+        $this->put($page, ['url' => 'https://evil.example/exec', 'secret' => 'my-secret-123'])->assertSessionHasErrors('url');
+        $this->put($page, ['url' => $url])->assertSessionHasErrors('secret');
+
+        $this->put($page, ['url' => $url, 'secret' => 'my-secret-123'])->assertSessionHasNoErrors();
+        $sheet = app(LeadSheet::class);
+        $this->assertTrue($sheet->configured());
+        $this->assertSame('my-secret-123', $sheet->secret());
+        $this->assertNotSame('my-secret-123', Setting::get('lead_sheet_secret'));
+        $this->get($page)->assertSee('ON')->assertDontSee('my-secret-123');
+
+        // Saving again without a secret keeps the old one.
+        $this->put($page, ['url' => $url])->assertSessionHasNoErrors();
+        $this->assertSame('my-secret-123', app(LeadSheet::class)->secret());
+
+        Http::fake(['script.google.com/*' => Http::sequence()
+            ->push(['ok' => true])
+            ->push(['ok' => false, 'error' => 'bad secret'])
+            ->push('<html>Sign in</html>', 200)]);
+        $this->post($page.'/test')->assertSessionHas('status');
+        Http::assertSent(fn ($r) => $r['tab'] === 'Connection test' && $r['secret'] === 'my-secret-123');
+        $this->post($page.'/test')->assertSessionHasErrors('test');
+        $this->assertStringContainsString('secret does not match', session('errors')->first('test'));
+        $this->post($page.'/test')->assertSessionHasErrors('test');
+        $this->assertStringContainsString('did not answer like the script', session('errors')->first('test'));
+
+        $this->delete($page)->assertSessionHas('status');
+        $this->assertFalse(app(LeadSheet::class)->configured());
+    }
+
+    public function test_leads_from_before_the_sheet_was_connected_can_be_sent_from_the_admin(): void
+    {
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload());
+        $this->assertSame('disabled', Enquiry::first()->sheet_status);
+
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        app(LeadSheet::class)->save('https://script.google.com/macros/s/AKfycbTEST123/exec', 'my-secret-123');
+        Http::fake(['script.google.com/*' => Http::response(['ok' => true])]);
+
+        $this->post('http://localhost/admin/lead-sheet/sync')->assertSessionHas('status');
+        $this->assertSame('disabled', Enquiry::first()->sheet_status);
+        $this->post('http://localhost/admin/lead-sheet/sync', ['past' => 1])->assertSessionHas('status');
+        $this->assertSame('synced', Enquiry::first()->sheet_status);
+    }
+
+    public function test_only_admins_can_open_the_sheet_settings(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'staff', 'is_active' => true]));
+        $this->get('http://localhost/admin/lead-sheet')->assertForbidden();
+    }
+
     public function test_invalid_or_unverified_enquiries_are_rejected(): void
     {
         $this->captcha();

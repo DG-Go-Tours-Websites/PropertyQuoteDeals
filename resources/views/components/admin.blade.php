@@ -11,7 +11,7 @@
     @auth
         @php($links = ['Dashboard' => route('admin.dashboard'), 'Enquiries' => route('admin.enquiries.index')]
             + collect(\App\Support\AdminResources::all())->except(auth()->user()->role === 'admin' ? [] : ['users'])->mapWithKeys(fn ($label, $key) => [$label => route('admin.resource.index', $key)])->all()
-            + ['Media library' => route('admin.media.index')] + (auth()->user()->role === 'admin' ? ['Settings' => route('admin.settings')] : []))
+            + ['Media library' => route('admin.media.index')] + (auth()->user()->role === 'admin' ? ['Settings' => route('admin.settings'), 'Google Sheet log' => route('admin.lead-sheet.edit')] : []))
         <header class="bg-navy text-white">
             <div class="flex items-center justify-between gap-3 px-4 py-3">
                 <p class="font-semibold">Property Quote Deals admin</p>

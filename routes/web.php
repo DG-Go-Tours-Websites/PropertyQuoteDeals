@@ -54,6 +54,14 @@ Route::prefix('admin')->group(function () {
         Route::middleware('admin:admin')->group(function () {
             Route::get('/settings', [Admin\SettingsController::class, 'edit'])->name('settings');
             Route::put('/settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
+
+            Route::controller(Admin\LeadSheetController::class)->prefix('lead-sheet')->name('lead-sheet.')->group(function () {
+                Route::get('/', 'edit')->name('edit');
+                Route::put('/', 'update')->name('update');
+                Route::post('/test', 'test')->name('test');
+                Route::post('/sync', 'sync')->name('sync');
+                Route::delete('/', 'disconnect')->name('disconnect');
+            });
         });
 
         Route::controller(Admin\MediaController::class)->prefix('media')->name('media.')->group(function () {
