@@ -13,6 +13,7 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Testimonial;
 use App\Models\User;
+use App\Services\LeadSheet;
 use Database\Seeders\ContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -192,6 +193,59 @@ class SiteTest extends TestCase
         $this->put('http://localhost/admin/settings', $required + ['meta_pixel_id' => '<script>'])->assertSessionHasErrors('meta_pixel_id');
         $this->put('http://localhost/admin/settings', $required + ['meta_pixel_id' => '477674176286892'])->assertSessionHasNoErrors();
         $this->assertSame('477674176286892', Setting::get('meta_pixel_id'));
+    }
+
+    public function test_every_enquiry_is_logged_to_the_backup_sheet_once(): void
+    {
+        config(['services.lead_sheet.url' => 'https://script.google.com/macros/s/test/exec', 'services.lead_sheet.secret' => 'shh']);
+        Mail::fake();
+        Http::fake(['www.google.com/recaptcha/*' => Http::response(['success' => true]), 'script.google.com/*' => Http::response(['ok' => true])]);
+
+        $this->submit($this->payload(['phone' => '+353 87 123 4567', 'details' => '=HYPERLINK("x")']))->assertRedirect(self::PEST.'/thank-you');
+
+        $enquiry = Enquiry::first();
+        $this->assertSame('synced', $enquiry->sheet_status);
+        Http::assertSentCount(2);
+        Http::assertSent(function ($request) use ($enquiry) {
+            if (! str_contains($request->url(), 'script.google.com')) {
+                return false;
+            }
+            $row = $request['row'];
+
+            return $request['secret'] === 'shh' && $request['tab'] === 'Pest Control' && str_contains($row['answers'], 'Where is the problem?: Kitchen') && $row['ip'] !== '' && $row['reference'] === $enquiry->reference && $row['phone'] === '+353 87 123 4567'
+                && $row['details'] === '=HYPERLINK("x")' && $row['utm_source'] === 'google' && $row['click_id'] === 'abc123'
+                && $row['service'] === 'Pest Control' && array_keys($row) === LeadSheet::COLUMNS;
+        });
+    }
+
+    public function test_a_sheet_failure_never_blocks_the_lead_and_is_retried(): void
+    {
+        config(['services.lead_sheet.url' => 'https://script.google.com/macros/s/test/exec', 'services.lead_sheet.secret' => 'shh']);
+        Mail::fake();
+        Http::fake(['www.google.com/recaptcha/*' => Http::response(['success' => true]), 'script.google.com/*' => Http::sequence()->push(['ok' => false, 'error' => 'bad secret'])->push(['ok' => true])]);
+
+        $this->submit($this->payload())->assertRedirect(self::PEST.'/thank-you');
+        $enquiry = Enquiry::first();
+        $this->assertSame('failed', $enquiry->sheet_status);
+        $this->assertStringContainsString('bad secret', $enquiry->sheet_error);
+
+        $dashboard = $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]))->get('http://localhost/admin')->getContent();
+        $this->assertStringContainsString('not in the backup Google Sheet', $dashboard);
+
+        $this->artisan('leads:sheet-sync')->assertSuccessful();
+        $this->assertSame('synced', $enquiry->fresh()->sheet_status);
+        $this->artisan('leads:sheet-sync')->assertSuccessful();
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'script.google.com'));
+    }
+
+    public function test_the_backup_sheet_is_skipped_when_not_configured(): void
+    {
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload())->assertRedirect(self::PEST.'/thank-you');
+
+        $this->assertSame('disabled', Enquiry::first()->sheet_status);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'script.google.com'));
     }
 
     public function test_invalid_or_unverified_enquiries_are_rejected(): void

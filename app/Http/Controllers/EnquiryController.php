@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EnquiryRequest;
+use App\Jobs\AppendEnquiryToSheet;
 use App\Jobs\SyncEnquiryToGhl;
 use App\Mail\EnquiryReceived;
 use App\Mail\NewEnquiry;
 use App\Models\Enquiry;
 use App\Models\Setting;
 use App\Services\GoHighLevel;
+use App\Services\LeadSheet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -47,6 +49,7 @@ class EnquiryController extends Controller
                 'first_touch' => $this->attribution($data['attr_first'] ?? null),
                 'last_touch' => $this->attribution($data['attr_last'] ?? null),
                 'crm_status' => app(GoHighLevel::class)->configured() ? 'pending' : 'disabled',
+                'sheet_status' => app(LeadSheet::class)->configured() ? 'pending' : 'disabled',
             ] + collect($data)->only(['problem', 'property_type', 'urgency', 'county', 'town', 'eircode', 'details', 'first_name', 'phone', 'email', 'best_time'])->all());
 
             foreach ($request->file('photos', []) as $photo) {
@@ -73,6 +76,13 @@ class EnquiryController extends Controller
             // A block body, so the job is dispatched inside rescue() and not after it returns.
             rescue(function () use ($enquiry) {
                 SyncEnquiryToGhl::dispatch($enquiry->id);
+            });
+        }
+
+        // Backup log: written after the page is sent, so it works with no queue worker and never slows the visitor.
+        if ($enquiry->sheet_status === 'pending') {
+            rescue(function () use ($enquiry) {
+                AppendEnquiryToSheet::dispatchAfterResponse($enquiry->id);
             });
         }
 

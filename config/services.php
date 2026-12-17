@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    // Backup lead log: a Google Apps Script web app that appends one row per enquiry. See docs/reference/LEAD_SHEET.md.
+    'lead_sheet' => [
+        'url' => env('LEAD_SHEET_URL'),
+        'secret' => env('LEAD_SHEET_SECRET'),
+    ],
+
     'ghl' => [
         'token' => env('GHL_API_TOKEN'),
         'location_id' => env('GHL_LOCATION_ID'),
