@@ -115,7 +115,7 @@
 
                 <div>
                     @if ($siteKey)
-                        <div class="g-recaptcha min-h-36" data-sitekey="{{ $siteKey }}" data-size="compact"></div>
+                        <div class="g-recaptcha min-h-[78px] origin-top-left max-[359px]:scale-[.88]" data-sitekey="{{ $siteKey }}"></div>
                         <noscript><p class="error">Please turn on JavaScript to send this form.</p></noscript>
                     @else
                         <p class="error">The form is not available yet. Please contact us instead.</p>
