@@ -6,7 +6,7 @@
                 <tr class="border-b border-line">
                     <td class="py-2.5 pr-4"><a class="font-semibold underline" href="{{ route('admin.enquiries.show', $e) }}">{{ $e->reference }}</a></td>
                     <td class="pr-4 whitespace-nowrap">{{ $e->created_at->timezone('Europe/Dublin')->format('d M H:i') }}</td>
-                    <td class="pr-4">{{ $e->category->name }}</td><td class="pr-4">{{ $e->first_name }}</td>
+                    <td class="pr-4">{{ $e->category->name }}</td><td class="pr-4">{{ $e->full_name }}</td>
                     <td class="pr-4">{{ $e->town }}, {{ $e->county }}</td><td>{{ \App\Models\Enquiry::STATUSES[$e->status] ?? $e->status }}</td>
                 </tr>
             @empty

@@ -25,7 +25,7 @@ class EnquiryRequest extends FormRequest
     {
         $clean = fn ($v) => is_string($v) ? trim(strip_tags($v)) : $v;
         $input = [];
-        foreach (['first_name', 'phone', 'email', 'eircode', 'town', 'details'] as $key) {
+        foreach (['first_name', 'last_name', 'phone', 'email', 'eircode', 'town', 'details'] as $key) {
             $input[$key] = $clean($this->input($key));
         }
         $input['answers'] = array_map($clean, (array) $this->input('answers', []));
@@ -50,6 +50,7 @@ class EnquiryRequest extends FormRequest
             'photos' => ['nullable', 'array', 'max:3'],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'first_name' => ['required', 'string', 'max:80'],
+            'last_name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'string', 'max:30', 'regex:/^\+?(?=(?:\D*\d){7,15}\D*$)[\d\s().-]+$/'],
             'email' => ['nullable', 'email:rfc', 'max:150'],
             'best_time' => ['nullable', Rule::in(self::BEST_TIMES)],
@@ -90,7 +91,7 @@ class EnquiryRequest extends FormRequest
 
     public function attributes(): array
     {
-        $names = ['property_type' => 'property type', 'first_name' => 'first name', 'town' => 'town or area'];
+        $names = ['property_type' => 'property type', 'first_name' => 'first name', 'last_name' => 'last name', 'town' => 'town or area'];
         foreach ($this->category()->form['questions'] ?? [] as $q) {
             $names['answers.'.$q['key']] = '"'.$q['label'].'"';
         }

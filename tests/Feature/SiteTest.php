@@ -47,7 +47,7 @@ class SiteTest extends TestCase
         return array_merge([
             'problem' => 'Rats', 'property_type' => 'House', 'urgency' => 'This week', 'county' => 'Westmeath', 'town' => 'Mullingar',
             'answers' => ['location_in_property' => 'Kitchen', 'children_pets' => 'Pets'],
-            'first_name' => 'Aoife', 'phone' => '087 123 4567', 'email' => 'aoife@example.com', 'consent' => '1',
+            'first_name' => 'Aoife', 'last_name' => 'Murphy', 'phone' => '087 123 4567', 'email' => 'aoife@example.com', 'consent' => '1',
             'g-recaptcha-response' => 'token',
             'attr_last' => json_encode(['utm_source' => 'google', 'gclid' => 'abc123', 'evil' => 'x']),
         ], $overrides);
@@ -246,6 +246,27 @@ class SiteTest extends TestCase
 
         $this->assertSame('disabled', Enquiry::first()->sheet_status);
         Http::assertNotSent(fn ($request) => str_contains($request->url(), 'script.google.com'));
+    }
+
+    public function test_the_last_step_asks_for_the_full_contact_details(): void
+    {
+        foreach ([self::PEST, self::DRAIN] as $host) {
+            $html = $this->get($host.'/')->getContent();
+            $contact = substr($html, strpos($html, 'data-name="contact"'));
+            foreach (['first_name', 'last_name', 'email', 'phone', 'county', 'eircode', 'consent', 'g-recaptcha'] as $field) {
+                $this->assertStringContainsString($field, $contact, "{$host} last step is missing {$field}");
+            }
+            $location = substr($html, strpos($html, 'data-name="location"'), strpos($html, 'data-name="contact"') - strpos($html, 'data-name="location"'));
+            $this->assertStringNotContainsString('name="county"', $location);
+        }
+
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload(['last_name' => '']))->assertSessionHasErrors('last_name');
+        $this->submit($this->payload(['last_name' => ' Murphy ', 'eircode' => 'N91 AB12']))->assertRedirect(self::PEST.'/thank-you');
+        $enquiry = Enquiry::first();
+        $this->assertSame('Murphy', $enquiry->last_name);
+        $this->assertSame('Aoife Murphy', $enquiry->full_name);
     }
 
     public function test_invalid_or_unverified_enquiries_are_rejected(): void

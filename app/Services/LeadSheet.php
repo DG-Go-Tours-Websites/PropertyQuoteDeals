@@ -14,7 +14,7 @@ class LeadSheet
 {
     /** Column order. The Apps Script writes the header row from these keys. */
     public const COLUMNS = [
-        'reference', 'received', 'service', 'status', 'first_name', 'phone', 'email', 'best_time',
+        'reference', 'received', 'service', 'status', 'first_name', 'last_name', 'phone', 'email', 'best_time',
         'problem', 'property_type', 'urgency', 'answers', 'details', 'photos', 'service_page',
         'county', 'town', 'eircode',
         'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'click_id', 'fbclid', 'referrer', 'landing_page', 'page_url',
@@ -49,6 +49,7 @@ class LeadSheet
             'service' => $enquiry->category->name,
             'status' => $enquiry->status,
             'first_name' => $enquiry->first_name,
+            'last_name' => $enquiry->last_name,
             'phone' => $enquiry->phone,
             'email' => $enquiry->email,
             'best_time' => $enquiry->best_time,

@@ -3,7 +3,7 @@
         $rows = ['Received' => $enquiry->created_at->timezone('Europe/Dublin')->format('d M Y H:i'), 'Service' => $enquiry->category->name, 'Service page' => $enquiry->service?->name,
             'Problem' => $enquiry->problem, 'Property type' => $enquiry->property_type, 'Urgency' => $enquiry->urgency,
             'Location' => implode(', ', array_filter([$enquiry->town, $enquiry->county, $enquiry->eircode])),
-            'Name' => $enquiry->first_name, 'Phone' => $enquiry->phone, 'Email' => $enquiry->email, 'Best time' => $enquiry->best_time, 'Notes from customer' => $enquiry->details];
+            'Name' => $enquiry->full_name, 'Phone' => $enquiry->phone, 'Email' => $enquiry->email, 'Best time' => $enquiry->best_time, 'Notes from customer' => $enquiry->details];
         foreach ($enquiry->category->form['questions'] ?? [] as $q) { $rows[$q['label']] = $enquiry->answers[$q['key']] ?? null; }
         $consent = ['Agreed to share with companies' => $enquiry->consent ? 'Yes' : 'No', 'Wording' => $enquiry->consent_text, 'Version' => $enquiry->consent_version,
             'Marketing consent' => $enquiry->marketing_consent ? 'Yes' : 'No', 'Marketing wording' => $enquiry->marketing_consent_text,

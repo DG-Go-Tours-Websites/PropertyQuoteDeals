@@ -50,7 +50,7 @@ class EnquiryController extends Controller
                 'last_touch' => $this->attribution($data['attr_last'] ?? null),
                 'crm_status' => app(GoHighLevel::class)->configured() ? 'pending' : 'disabled',
                 'sheet_status' => app(LeadSheet::class)->configured() ? 'pending' : 'disabled',
-            ] + collect($data)->only(['problem', 'property_type', 'urgency', 'county', 'town', 'eircode', 'details', 'first_name', 'phone', 'email', 'best_time'])->all());
+            ] + collect($data)->only(['problem', 'property_type', 'urgency', 'county', 'town', 'eircode', 'details', 'first_name', 'last_name', 'phone', 'email', 'best_time'])->all());
 
             foreach ($request->file('photos', []) as $photo) {
                 $enquiry->files()->create([

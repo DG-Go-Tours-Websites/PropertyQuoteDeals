@@ -28,7 +28,7 @@ class EnquiryController extends Controller
 
     public function export(Request $request)
     {
-        $columns = ['reference', 'created_at', 'status', 'service', 'problem', 'property_type', 'urgency', 'county', 'town', 'eircode', 'first_name', 'phone', 'email', 'best_time', 'details', 'consent_version', 'consented_at', 'marketing_consent', 'page_url', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid'];
+        $columns = ['reference', 'created_at', 'status', 'service', 'problem', 'property_type', 'urgency', 'county', 'town', 'eircode', 'first_name', 'last_name', 'phone', 'email', 'best_time', 'details', 'consent_version', 'consented_at', 'marketing_consent', 'page_url', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid'];
         $query = $this->filtered($request);
 
         return response()->streamDownload(function () use ($query, $columns) {
@@ -129,7 +129,7 @@ class EnquiryController extends Controller
     {
         return Enquiry::with('category')->latest()
             ->when($request->query('q'), fn ($query, $q) => $query->where(fn ($w) => $w
-                ->whereAny(['reference', 'first_name', 'email', 'phone', 'town', 'eircode'], 'like', '%'.addcslashes($q, '%_\\').'%')))
+                ->whereAny(['reference', 'first_name', 'last_name', 'email', 'phone', 'town', 'eircode'], 'like', '%'.addcslashes($q, '%_\\').'%')))
             ->when($request->query('category'), fn ($q, $v) => $q->where('category_id', $v))
             ->when($request->query('county'), fn ($q, $v) => $q->where('county', $v))
             ->when($request->query('status'), fn ($q, $v) => $q->where('status', $v))

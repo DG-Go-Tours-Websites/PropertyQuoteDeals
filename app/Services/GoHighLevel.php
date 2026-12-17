@@ -64,6 +64,7 @@ class GoHighLevel
         $payload = [
             'locationId' => $this->locationId(),
             'firstName' => $enquiry->first_name,
+            ...array_filter(['lastName' => $enquiry->last_name]),
             ...array_filter(['email' => $enquiry->email]),
             'phone' => $enquiry->phone,
             'source' => 'Property Quote Deals website',

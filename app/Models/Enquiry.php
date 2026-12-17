@@ -24,6 +24,11 @@ class Enquiry extends Model
         'consented_at' => 'datetime', 'crm_synced_at' => 'datetime',
     ];
 
+    public function getFullNameAttribute(): string
+    {
+        return trim($this->first_name.' '.$this->last_name);
+    }
+
     /** Visitor text made safe for Markdown emails, so it cannot become a link or image. */
     public static function plain(?string $value): string
     {

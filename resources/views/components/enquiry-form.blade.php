@@ -12,7 +12,7 @@
         'problem' => ['problem'],
         'where' => $chipQuestions->map(fn ($q) => 'answers.'.$q['key'])->values()->all(),
         'property' => ['property_type', 'urgency'],
-        'location' => ['county', 'town', ...$neededQuestions->map(fn ($q) => 'answers.'.$q['key'])->values()->all()],
+        'location' => ['town', ...$neededQuestions->map(fn ($q) => 'answers.'.$q['key'])->values()->all()],
         'contact' => [],
     ], fn ($keys, $name) => $keys || $name === 'contact', ARRAY_FILTER_USE_BOTH);
     $names = array_keys($steps);
@@ -69,25 +69,26 @@
             @elseif ($name === 'location')
                 <fieldset class="grid gap-4">
                     <legend class="label !mb-3 !text-base">Where is the property?</legend>
-                    <x-field label="County" name="county" :id="$prefix.'-county'" :options="\App\Http\Requests\EnquiryRequest::COUNTIES" required />
                     <x-field label="Town or area" name="town" :id="$prefix.'-town'" required autocomplete="address-level2" />
                 </fieldset>
                 @foreach ($neededQuestions as $q)
                     <x-field :label="$q['label']" :name="'answers['.$q['key'].']'" :id="$prefix.'-'.$q['key']" required :options="$q['type'] === 'select' ? $q['options'] : null" />
                 @endforeach
             @else
-                <fieldset class="grid gap-4">
-                    <legend class="label !mb-3 !text-base">Where should the quotes go?</legend>
+                <fieldset class="grid gap-4 @sm:grid-cols-2">
+                    <legend class="label !mb-3 !text-base @sm:col-span-2">Where should the quotes go?</legend>
                     <x-field label="First name" name="first_name" :id="$prefix.'-name'" required autocomplete="given-name" />
+                    <x-field label="Last name" name="last_name" :id="$prefix.'-last-name'" required autocomplete="family-name" />
+                    <x-field label="Email address" name="email" type="email" :id="$prefix.'-email'" autocomplete="email" />
                     <x-field label="Phone number" name="phone" type="tel" :id="$prefix.'-phone'" required autocomplete="tel" />
-                    <x-field label="Email address (optional)" name="email" type="email" :id="$prefix.'-email'" autocomplete="email" />
+                    <x-field label="County" name="county" :id="$prefix.'-county'" :options="\App\Http\Requests\EnquiryRequest::COUNTIES" required />
+                    <x-field label="Eircode" name="eircode" :id="$prefix.'-eircode'" autocomplete="postal-code" />
                 </fieldset>
 
                 {{-- Optional questions stay folded away so the last step looks short. --}}
-                <details class="rounded-ui border border-line" @if ($errors->hasAny(['eircode', 'best_time', 'details', 'photos', 'photos.*'])) open @endif>
+                <details class="rounded-ui border border-line" @if ($errors->hasAny(['best_time', 'details', 'photos', 'photos.*'])) open @endif>
                     <summary class="flex min-h-11 cursor-pointer items-center px-3.5 text-sm font-semibold text-navy">+ Add photos or more detail (optional)</summary>
                     <div class="grid gap-4 p-3.5 pt-1">
-                        <x-field label="Eircode" name="eircode" :id="$prefix.'-eircode'" autocomplete="postal-code" />
                         <x-field label="Best time to call" name="best_time" :id="$prefix.'-time'" :options="\App\Http\Requests\EnquiryRequest::BEST_TIMES" />
                         @foreach ($extraQuestions as $q)
                             <x-field :label="$q['label']" :name="'answers['.$q['key'].']'" :id="$prefix.'-'.$q['key']" :options="$q['type'] === 'select' ? $q['options'] : null" />

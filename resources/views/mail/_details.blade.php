@@ -9,7 +9,7 @@
 **Property:** {{ $enquiry->property_type }}<br>
 **Urgency:** {{ $enquiry->urgency }}<br>
 **Location:** {{ \App\Models\Enquiry::plain($enquiry->town) }}, {{ $enquiry->county }} {{ \App\Models\Enquiry::plain($enquiry->eircode) }}<br>
-**Name:** {{ \App\Models\Enquiry::plain($enquiry->first_name) }}<br>
+**Name:** {{ \App\Models\Enquiry::plain($enquiry->full_name) }}<br>
 **Phone:** {{ \App\Models\Enquiry::plain($enquiry->phone) }}<br>
 **Email:** {{ $enquiry->email ? \App\Models\Enquiry::plain($enquiry->email) : 'Not given' }}<br>
 **Best time:** {{ $enquiry->best_time ?? 'Any time' }}
