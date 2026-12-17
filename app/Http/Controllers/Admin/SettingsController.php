@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use App\Services\Images;
+use App\Services\GoHighLevel;
+use Illuminate\Http\Request;
+
+class SettingsController extends Controller
+{
+    /** group => key => [label, type, rules, help] */
+    public const FIELDS = [
+        'Business' => [
+            'brand_name' => ['Brand name', 'text', 'required|max:80'],
+            'legal_name' => ['Legal company name', 'text', 'nullable|max:120'],
+            'phone' => ['Public phone number', 'text', 'nullable|max:30', 'Shown with a click-to-call link. Leave blank to hide.'],
+            'email' => ['Public email address', 'text', 'nullable|email'],
+            'address' => ['Business address', 'textarea', 'nullable|max:300'],
+            'response_time' => ['When will visitors hear back?', 'text', 'nullable|max:120', 'Shown under the send button, e.g. a full sentence about call-back time. Only write what companies really do.'],
+            'availability_text' => ['Top bar message', 'text', 'nullable|max:120', 'Do not promise emergency or same-day service unless it is true.'],
+            'notification_emails' => ['Send new enquiries to', 'text', ['nullable', 'regex:/^\s*[^@\s,]+@[^@\s,]+(\s*,\s*[^@\s,]+@[^@\s,]+)*\s*$/'], 'Separate several addresses with commas.'],
+            'marketing_consent_text' => ['Optional marketing consent wording', 'textarea', 'nullable|max:400', 'Leave blank to show no marketing checkbox. Get the wording legally reviewed.'],
+        ],
+        'Home page and SEO' => [
+            'home_h1' => ['Home heading', 'text', 'required|max:120'],
+            'home_intro' => ['Home introduction', 'textarea', 'required|max:600'],
+            'home_seo_title' => ['Home SEO title', 'text', 'nullable|max:70'],
+            'home_seo_description' => ['Home SEO description', 'textarea', 'nullable|max:320'],
+        ],
+        'Optional page sections (each stays hidden until filled in)' => [
+            'checks_text' => ['What you check before a company joins', 'textarea', 'nullable|max:600', 'One check per line. Only list checks that are really done.'],
+            'coverage_areas' => ['Areas your companies cover', 'textarea', 'nullable|max:1000', 'One county or town per line.'],
+            'about_name' => ['Who is behind the business', 'text', 'nullable|max:80', 'Name, and role if you like.'],
+            'about_text' => ['A few lines about them', 'textarea', 'nullable|max:600', 'Shown only when a name is given too.'],
+            'about_photo' => ['Their photo', 'image', 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120', 'Optional. A real photo of that person.'],
+        ],
+        'Tracking' => [
+            'gtm_id' => ['Google Tag Manager container ID', 'text', ['nullable', 'regex:/^GTM-[A-Z0-9]{4,12}$/'], 'Looks like GTM-XXXXXXX. GA4 and Google Ads tags are set up inside GTM.'],
+        ],
+    ];
+
+    public function edit(GoHighLevel $ghl)
+    {
+        return view('admin.settings', ['groups' => self::FIELDS, 'crmEnabled' => $ghl->configured()]);
+    }
+
+    public function update(Request $request)
+    {
+        $fields = array_merge(...array_values(self::FIELDS));
+        $data = $request->validate(array_map(fn ($f) => $f[2], $fields), [], array_map(fn ($f) => strtolower($f[0]), $fields));
+        foreach ($fields as $key => $field) {
+            if ($field[1] === 'image') {
+                $old = Setting::get($key);
+                if ($old && ($request->hasFile($key) || $request->boolean($key.'_remove'))) {
+                    app(Images::class)->delete($old);
+                }
+                if ($request->hasFile($key)) {
+                    Setting::put($key, app(Images::class)->store($request->file($key)));
+                } elseif ($request->boolean($key.'_remove')) {
+                    Setting::put($key, null);
+                }
+            } elseif (array_key_exists($key, $data)) {
+                Setting::put($key, $data[$key]);
+            }
+        }
+
+        return back()->with('status', 'Settings saved.');
+    }
+}

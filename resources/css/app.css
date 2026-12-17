@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@source '../views';
+@source '../js';
+
+/* Design tokens: change colours, type and radius here. See docs/reference/DESIGN_SYSTEM.md */
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Inter Variable', ui-sans-serif, sans-serif;
+
+    --color-navy: #1a1f33;
+    --color-navy-soft: #2a3048;
+    --color-leaf: #80b451;      /* logo green: accents on navy only */
+    --color-pest: #ffe135;      /* lemon yellow: navy text only */
+    --color-drain: #2e7031;     /* clean green: white text */
+    --color-ink: #24263a;
+    --color-muted: #55596e;
+    --color-mist: #f3f4f1;
+    --color-line: #dcdfe4;
+    --color-danger: #b42318;
+
+    --radius-ui: 0.625rem;
+    --radius-panel: 1rem;
+}
+
+/* Each site sets its accent once; components only use these variables. */
+:root, .theme-main, .theme-pest { --accent: var(--color-pest); --accent-ink: var(--color-navy); --accent-text: #6b5900; --accent-tint: #fff0ae; --cream: #fffaea; --logo: #f5c800; --accent-on-navy: var(--color-pest); }
+.theme-drain { --accent: var(--color-drain); --accent-ink: #fff; --accent-text: var(--color-drain); --accent-tint: #e2f0da; --cream: #f4f9f0; --logo: var(--color-drain); --accent-on-navy: #9ccf6c; }
+
+@layer base {
+    html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+    body { @apply font-sans text-ink antialiased bg-white; }
+    h1, h2, h3 { @apply font-display text-navy font-extrabold; text-wrap: balance; }
+    h1 { @apply text-[2.5rem] sm:text-5xl lg:text-[3.5rem] leading-[1.05] tracking-[-0.035em]; }
+    h2 { @apply text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.1] tracking-[-0.02em]; }
+    h3 { @apply text-xl leading-snug; }
+    p { text-wrap: pretty; }
+    :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+    [x-cloak] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold text-center cursor-pointer min-h-12 transition-[filter,background-color,translate] duration-150 hover:-translate-y-px active:translate-y-0;
+}
+
+@layer components {
+    .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+    .section { @apply py-20 sm:py-28 lg:py-32; }
+    .band { @apply py-14 sm:py-20; }
+    .btn-accent { @apply btn hover:brightness-95; background: var(--accent); color: var(--accent-ink); }
+    .btn-pest { @apply btn bg-pest text-navy hover:brightness-95; }
+    .btn-drain { @apply btn bg-drain text-white hover:brightness-110; }
+    .btn-navy { @apply btn bg-navy text-white hover:bg-navy-soft; }
+    .btn-outline { @apply btn border border-line bg-white text-navy hover:bg-mist; }
+    .btn-ghost { @apply btn border border-white/50 text-white hover:bg-white/10; }
+    .card { @apply rounded-panel border border-line bg-white p-5 sm:p-7; }
+    .panel { @apply rounded-panel bg-white text-ink p-5 sm:p-7 shadow-[0_24px_60px_-20px_rgb(27_31_49/0.45)]; }
+    .label { @apply block text-sm font-semibold text-navy mb-1.5; }
+    .input { @apply block w-full rounded-ui border border-[#b9bdc9] bg-white px-3.5 py-2.5 text-base min-h-12 focus:border-navy; }
+    .input[aria-invalid='true'] { @apply border-danger; }
+    .error { @apply mt-1 text-sm font-medium text-danger; }
+    .tile { @apply relative block cursor-pointer overflow-hidden rounded-ui border-2 border-line bg-white text-navy transition-colors hover:border-navy has-checked:border-navy has-checked:bg-navy has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy; }
+    .chip { @apply relative flex cursor-pointer items-center rounded-ui leading-tight border border-[#b9bdc9] bg-white px-2 py-2 text-[0.8125rem] sm:text-sm font-medium break-words min-h-11 sm:px-4 transition-colors hover:border-navy has-checked:border-navy has-checked:bg-navy has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy; }
+    .photo { @apply overflow-hidden rounded-panel bg-mist; }
+    .photo img { @apply size-full object-cover transition-transform duration-300; }
+    a:hover .photo img, .photo:hover img { transform: scale(1.03); }
+    .lift { @apply transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-xl; }
+    .hero-in > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+    .hero-in > :nth-child(2) { animation-delay: .07s; }
+    .hero-in > :nth-child(3) { animation-delay: .14s; }
+    .hero-in > :nth-child(4) { animation-delay: .21s; }
+    /* Three-step form: only the current step shows once JavaScript is running. */
+    .js [data-step]:not(.is-active) { display: none; }
+    .prose-page { @apply max-w-3xl text-[1.0625rem] leading-8; }
+    .prose-page h2 { @apply mt-10 mb-3 text-2xl sm:text-3xl; }
+    .prose-page p, .prose-page ul, .prose-page ol { @apply mb-5; }
+    .prose-page ul { @apply list-disc pl-6; }
+    .prose-page ol { @apply list-decimal pl-6; }
+    .prose-page blockquote { @apply mb-6 rounded-ui border border-line bg-mist p-4; }
+}
+
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }

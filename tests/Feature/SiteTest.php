@@ -1,0 +1,337 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\EnquiryReceived;
+use App\Mail\LeadForCompany;
+use App\Mail\NewEnquiry;
+use App\Models\Category;
+use App\Models\Company;
+use App\Models\Enquiry;
+use App\Models\Page;
+use App\Models\Service;
+use App\Models\Setting;
+use App\Models\Testimonial;
+use App\Models\User;
+use Database\Seeders\ContentSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class SiteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const PEST = 'http://pestcontrol.localhost';
+
+    private const DRAIN = 'http://draincleaning.localhost';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(ContentSeeder::class);
+        config(['site.recaptcha.site_key' => 'site', 'site.recaptcha.secret' => 'secret', 'services.ghl.token' => null, 'services.ghl.location_id' => null]);
+    }
+
+    private function captcha(bool $passes = true): void
+    {
+        Http::fake(['www.google.com/recaptcha/*' => Http::response(['success' => $passes])]);
+    }
+
+    private function payload(array $overrides = []): array
+    {
+        return array_merge([
+            'problem' => 'Rats', 'property_type' => 'House', 'urgency' => 'This week', 'county' => 'Westmeath', 'town' => 'Mullingar',
+            'answers' => ['location_in_property' => 'Kitchen', 'children_pets' => 'Pets'],
+            'first_name' => 'Aoife', 'phone' => '087 123 4567', 'email' => 'aoife@example.com', 'consent' => '1',
+            'g-recaptcha-response' => 'token',
+            'attr_last' => json_encode(['utm_source' => 'google', 'gclid' => 'abc123', 'evil' => 'x']),
+        ], $overrides);
+    }
+
+    private function submit(array $payload)
+    {
+        return $this->from(self::PEST.'/')->post(self::PEST.'/enquiry/pest-control', $payload);
+    }
+
+    public function test_each_host_serves_its_own_page_with_one_h1(): void
+    {
+        foreach (['http://localhost/' => 'Get Up to 3 Free Quotes', self::PEST.'/' => 'Rats, Mice or Wasps?', self::DRAIN.'/' => 'Blocked Drain?'] as $url => $heading) {
+            $html = $this->get($url)->assertOk()->assertSee($heading)->getContent();
+            $this->assertSame(1, substr_count($html, '<h1'), $url);
+        }
+        $this->get(self::PEST.'/')->assertDontSee('Septic Tank Emptying');
+        $this->get('http://unknown.localhost/')->assertNotFound();
+        $this->get(self::PEST.'/about')->assertRedirect('http://localhost/about');
+        $this->get(self::PEST.'/admin/login')->assertRedirect('http://localhost/admin/login');
+    }
+
+    public function test_every_public_page_loads(): void
+    {
+        foreach (['/faqs', '/reviews', '/contact', '/about', '/privacy-policy', '/terms', '/thank-you', '/sitemap.xml', '/robots.txt'] as $path) {
+            $this->get('http://localhost'.$path)->assertOk();
+        }
+        foreach (['/faqs', '/services', '/sitemap.xml', '/robots.txt'] as $path) {
+            $this->get(self::DRAIN.$path)->assertOk();
+        }
+        $this->get('http://localhost/nope')->assertNotFound()->assertSee('Page not found');
+    }
+
+    public function test_draft_service_pages_need_the_preview_token(): void
+    {
+        $service = Service::where('slug', 'bed-bugs')->firstOrFail();
+        $this->get(self::PEST.'/services/bed-bugs')->assertNotFound();
+        $this->get(self::PEST.'/services/bed-bugs?preview='.$service->previewToken())->assertOk()->assertSee('noindex');
+
+        $service->update(['is_published' => true]);
+        $this->get(self::PEST.'/services/bed-bugs')->assertOk()->assertDontSee('noindex');
+        $this->get(self::PEST.'/sitemap.xml')->assertSee('/services/bed-bugs');
+        $this->get(self::DRAIN.'/services/bed-bugs')->assertNotFound();
+    }
+
+    public function test_a_valid_enquiry_is_saved_with_consent_and_attribution(): void
+    {
+        $this->captcha();
+        Mail::fake();
+        Storage::fake('local');
+        Setting::put('notification_emails', 'team@example.com');
+
+        $this->submit($this->payload(['photos' => [UploadedFile::fake()->image('rat.jpg')]]))->assertRedirect(self::PEST.'/thank-you');
+
+        $enquiry = Enquiry::firstOrFail();
+        $this->assertSame('Kitchen', $enquiry->answers['location_in_property']);
+        $this->assertTrue($enquiry->consent);
+        $this->assertStringContainsString('pest control companies', $enquiry->consent_text);
+        $this->assertNotNull($enquiry->consented_at);
+        $this->assertNotNull($enquiry->ip);
+        $this->assertSame(self::PEST.'/', $enquiry->page_url);
+        $this->assertSame(['utm_source' => 'google', 'gclid' => 'abc123'], $enquiry->last_touch);
+        $this->assertSame('disabled', $enquiry->crm_status);
+        $this->assertCount(1, $enquiry->files);
+        Mail::assertQueued(NewEnquiry::class);
+        Mail::assertQueued(EnquiryReceived::class);
+    }
+
+    public function test_email_is_optional(): void
+    {
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload(['email' => '']))->assertRedirect(self::PEST.'/thank-you');
+        $this->assertNull(Enquiry::firstOrFail()->email);
+        Mail::assertNotQueued(EnquiryReceived::class);
+    }
+
+    public function test_optional_sections_stay_hidden_until_filled_in(): void
+    {
+        $this->get(self::PEST.'/')->assertSee('Ringing Round vs One Form')->assertSee('Before You Accept a Quote')
+            ->assertDontSee('How We Check Companies')->assertDontSee('Areas We Cover')->assertDontSee('Behind Property Quote Deals')->assertDontSee('vetted');
+
+        Setting::put('checks_text', "Insurance\nTrading address");
+        Setting::put('coverage_areas', 'Westmeath');
+        Setting::put('about_name', 'Sample Person');
+        Setting::put('about_text', 'Sample text.');
+
+        foreach (['http://localhost/', self::PEST.'/'] as $url) {
+            $this->get($url)->assertSee('How We Check Companies')->assertSee('Trading address')->assertSee('Areas We Cover')->assertSee('Sample Person');
+        }
+    }
+
+    public function test_settings_accept_and_remove_a_photo(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        $required = ['brand_name' => 'Property Quote Deals', 'home_h1' => 'Heading', 'home_intro' => 'Intro'];
+
+        $this->put('http://localhost/admin/settings', $required + ['about_photo' => UploadedFile::fake()->image('me.jpg', 800, 800)])->assertSessionHasNoErrors();
+        $this->assertNotEmpty(Setting::get('about_photo'));
+
+        $this->put('http://localhost/admin/settings', $required + ['about_photo_remove' => '1'])->assertSessionHasNoErrors();
+        $this->assertEmpty(Setting::get('about_photo'));
+    }
+
+    public function test_the_conversion_fires_once(): void
+    {
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload());
+
+        $this->get(self::PEST.'/thank-you')->assertSee('generate_lead');
+        $this->get(self::PEST.'/thank-you')->assertDontSee('generate_lead');
+    }
+
+    public function test_invalid_or_unverified_enquiries_are_rejected(): void
+    {
+        $this->captcha();
+        $this->submit($this->payload(['consent' => null]))->assertSessionHasErrors('consent')->assertRedirect(self::PEST.'/#quote');
+        $this->submit($this->payload(['problem' => 'Septic tank']))->assertSessionHasErrors('problem');
+        $this->submit($this->payload(['answers' => []]))->assertSessionHasErrors('answers.location_in_property');
+        $this->submit($this->payload(['phone' => 'call me']))->assertSessionHasErrors('phone');
+        $this->submit($this->payload(['g-recaptcha-response' => null]))->assertSessionHasErrors('g-recaptcha-response');
+        $this->assertSame(0, Enquiry::count());
+    }
+
+    public function test_a_failed_captcha_and_the_honeypot_save_nothing(): void
+    {
+        $this->captcha(false);
+        $this->submit($this->payload())->assertSessionHasErrors('g-recaptcha-response');
+
+        $this->submit($this->payload(['website' => 'http://spam.test']));
+        $this->assertSame(0, Enquiry::count());
+    }
+
+    public function test_submissions_are_rate_limited(): void
+    {
+        $this->captcha(false);
+        foreach (range(1, 5) as $ignored) {
+            $this->submit($this->payload());
+        }
+        $this->submit($this->payload())->assertStatus(429);
+    }
+
+    public function test_a_crm_failure_never_loses_the_enquiry(): void
+    {
+        config(['services.ghl.token' => 't', 'services.ghl.location_id' => 'loc', 'queue.default' => 'sync']);
+        Http::fake(['www.google.com/recaptcha/*' => Http::response(['success' => true]), 'services.leadconnectorhq.com/*' => Http::response([], 500)]);
+        Mail::fake();
+
+        $this->submit($this->payload())->assertRedirect(self::PEST.'/thank-you');
+
+        $this->assertSame('failed', Enquiry::firstOrFail()->crm_status);
+    }
+
+    public function test_a_successful_crm_sync_stores_the_contact_id(): void
+    {
+        config(['services.ghl.token' => 't', 'services.ghl.location_id' => 'loc', 'queue.default' => 'sync']);
+        Http::fake(['www.google.com/recaptcha/*' => Http::response(['success' => true]), 'services.leadconnectorhq.com/*' => Http::response(['contact' => ['id' => 'c-1']])]);
+        Mail::fake();
+
+        $this->submit($this->payload());
+
+        $this->assertSame(['synced', 'c-1'], [Enquiry::first()->crm_status, Enquiry::first()->crm_contact_id]);
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/contacts/upsert') && $r['email'] === 'aoife@example.com' && $r['locationId'] === 'loc');
+    }
+
+    public function test_the_main_site_can_live_on_its_own_subdomain(): void
+    {
+        config(['site.main_subdomain' => 'app']);
+        $this->get('http://app.localhost/')->assertOk()->assertSee('noindex');
+        $this->get('http://app.localhost/admin/login')->assertOk();
+        $this->get(self::PEST.'/about')->assertRedirect('http://app.localhost/about');
+        $this->get(self::PEST.'/')->assertOk()->assertDontSee('noindex');
+    }
+
+    public function test_visitor_text_cannot_become_a_link_in_emails(): void
+    {
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload(['details' => '[Pay here](http://evil.test) ![x](http://evil.test/p.png)']));
+
+        $html = (new LeadForCompany(Enquiry::firstOrFail()))->render();
+        $this->assertStringNotContainsString('href="http://evil.test', $html);
+        $this->assertStringNotContainsString('src="http://evil.test', $html);
+        $this->assertStringContainsString('Pay here', $html);
+    }
+
+    public function test_published_reviews_appear_and_drafts_do_not(): void
+    {
+        Testimonial::create(['name' => 'Shown', 'quote' => 'Published words', 'is_published' => true]);
+        Testimonial::create(['name' => 'Hidden', 'quote' => 'Draft words', 'is_published' => false]);
+        $this->get('http://localhost/')->assertSee('Published words')->assertDontSee('Draft words');
+    }
+
+    public function test_admin_requires_sign_in_and_staff_cannot_reach_settings(): void
+    {
+        $this->get('http://localhost/admin')->assertRedirect();
+        $staff = User::create(['name' => 'S', 'email' => 's@example.com', 'password' => 'password-123', 'role' => 'staff']);
+        $this->actingAs($staff)->get('http://localhost/admin')->assertOk();
+        $this->actingAs($staff)->get('http://localhost/admin/settings')->assertForbidden();
+        $this->actingAs($staff)->get('http://localhost/admin/manage/users')->assertForbidden();
+    }
+
+    public function test_every_admin_screen_loads(): void
+    {
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload(['first_name' => '=cmd']));
+        $admin = User::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'password-123', 'role' => 'admin']);
+        $this->actingAs($admin);
+
+        $paths = ['', '/enquiries', '/enquiries/'.Enquiry::first()->id, '/settings', '/media'];
+        foreach (['services', 'categories', 'areas', 'pages', 'faqs', 'testimonials', 'companies', 'users'] as $resource) {
+            $paths[] = "/manage/{$resource}";
+            if ($resource !== 'pages') {
+                $paths[] = "/manage/{$resource}/create";
+            }
+        }
+        $paths[] = '/manage/categories/1/edit';
+        $paths[] = '/manage/services/1/edit';
+        $paths[] = '/manage/pages/'.Page::first()->id.'/edit';
+        foreach ($paths as $path) {
+            $this->get('http://localhost/admin'.$path)->assertOk();
+        }
+
+        $csv = $this->get('http://localhost/admin/enquiries/export?county=Westmeath')->assertOk()->streamedContent();
+        $this->assertStringContainsString("'=cmd", $csv);
+    }
+
+    public function test_saving_a_category_keeps_its_structure(): void
+    {
+        $admin = User::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'password-123', 'role' => 'admin']);
+        $category = Category::where('slug', 'pest-control')->first();
+        $html = $this->actingAs($admin)->get("http://localhost/admin/manage/categories/{$category->id}/edit")->getContent();
+
+        // Submit the form exactly as rendered.
+        $dom = new \DOMDocument;
+        @$dom->loadHTML('<?xml encoding="utf-8">'.$html);
+        $xpath = new \DOMXPath($dom);
+        $form = $xpath->query('//form[@enctype="multipart/form-data"]')->item(0);
+        $fields = [];
+        foreach ($xpath->query('.//input|.//textarea|.//select', $form) as $el) {
+            $name = $el->getAttribute('name');
+            if ($name === '' || $el->getAttribute('type') === 'file') {
+                continue;
+            }
+            if ($el->nodeName === 'select') {
+                $selected = $xpath->query('./option[@selected]', $el)->item(0);
+                $value = $selected?->getAttribute('value') ?? '';
+            } else {
+                $value = $el->nodeName === 'textarea' ? $el->textContent : $el->getAttribute('value');
+            }
+            $fields[] = urlencode($name).'='.urlencode($value);
+        }
+        parse_str(implode('&', $fields), $data);
+        $data['_method'] = 'PUT';
+
+        $this->post("http://localhost/admin/manage/categories/{$category->id}", $data)->assertSessionHasNoErrors();
+
+        $saved = $category->fresh();
+        $this->assertEquals($category->content, $saved->content);
+        $this->assertEquals($category->form, $saved->form);
+    }
+
+    public function test_a_lead_goes_to_no_more_than_three_companies(): void
+    {
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload());
+        $enquiry = Enquiry::first();
+        $ids = collect(range(1, 4))->map(function ($i) use ($enquiry) {
+            $company = Company::create(['name' => "Co {$i}", 'email' => "co{$i}@example.com"]);
+            $company->categories()->attach($enquiry->category_id);
+
+            return $company->id;
+        });
+        $admin = User::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'password-123', 'role' => 'admin']);
+        $url = "http://localhost/admin/enquiries/{$enquiry->id}/send";
+
+        $this->actingAs($admin)->post($url, ['companies' => $ids->all()])->assertSessionHasErrors('companies');
+        $this->actingAs($admin)->post($url, ['companies' => $ids->take(3)->all()])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post($url, ['companies' => [$ids->last()]])->assertSessionHasErrors('companies');
+
+        $this->assertSame(3, $enquiry->companies()->count());
+        Mail::assertQueued(LeadForCompany::class, 3);
+    }
+}
