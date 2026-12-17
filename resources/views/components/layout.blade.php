@@ -12,6 +12,7 @@
     $email = Setting::get('email');
     $availability = Setting::get('availability_text');
     $gtm = Setting::get('gtm_id');
+    $pixel = Setting::get('meta_pixel_id');
     $canonical ??= url()->current();
     // A temporary main host must not compete with the site that still owns the root domain.
     $noindex = $noindex || (! $current && config('site.main_subdomain'));
@@ -54,6 +55,27 @@
             return { ad_storage: s, ad_user_data: s, ad_personalization: s, analytics_storage: s };
         })());
     </script>
+    @if ($pixel)
+        {{-- Meta Pixel, loaded by the site (not GTM). The queue below holds PageView/Lead; fbevents.js is only fetched once the visitor has accepted cookies. --}}
+        <script>
+            (function (w, d) {
+                if (w.fbq) return;
+                var n = w.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+                if (!w._fbq) w._fbq = n;
+                n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+                w.pqdLoadMeta = function () {
+                    if (w.__pqdMeta) return;
+                    w.__pqdMeta = 1;
+                    var t = d.createElement('script');
+                    t.async = true; t.src = 'https://connect.facebook.net/en_US/fbevents.js';
+                    d.head.appendChild(t);
+                };
+                n('init', '{{ preg_replace('/\D/', '', $pixel) }}');
+                n('track', 'PageView');
+                if (/(?:^|; )pqd_consent=granted/.test(d.cookie)) w.pqdLoadMeta();
+            })(window, document);
+        </script>
+    @endif
     {{ $head ?? '' }}
     @if ($gtm)
         <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',@js($gtm));</script>

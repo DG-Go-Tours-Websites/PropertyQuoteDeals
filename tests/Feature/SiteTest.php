@@ -162,6 +162,38 @@ class SiteTest extends TestCase
         $this->get(self::PEST.'/thank-you')->assertDontSee('generate_lead');
     }
 
+    public function test_the_meta_pixel_is_off_until_set_and_never_doubled(): void
+    {
+        $this->get(self::PEST.'/')->assertDontSee('fbq');
+
+        Setting::put('meta_pixel_id', '477674176286892');
+        foreach (['http://localhost/', self::PEST.'/', self::DRAIN.'/', self::PEST.'/faqs'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, "n('init', '477674176286892')"), $url);
+            $this->assertSame(1, substr_count($html, "n('track', 'PageView')"), $url);
+            $this->assertSame(0, substr_count($html, "fbq('track', 'Lead'"), $url);
+        }
+
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload());
+        $first = $this->get(self::PEST.'/thank-you')->getContent();
+        $this->assertSame(1, substr_count($first, "fbq('track', 'Lead'"));
+        $this->assertSame(1, substr_count($first, "n('track', 'PageView')"));
+        $this->assertStringContainsString('eventID', $first);
+        $this->assertSame(0, substr_count($this->get(self::PEST.'/thank-you')->getContent(), "fbq('track', 'Lead'"));
+    }
+
+    public function test_meta_pixel_id_must_be_digits(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        $required = ['brand_name' => 'Property Quote Deals', 'home_h1' => 'Heading', 'home_intro' => 'Intro'];
+
+        $this->put('http://localhost/admin/settings', $required + ['meta_pixel_id' => '<script>'])->assertSessionHasErrors('meta_pixel_id');
+        $this->put('http://localhost/admin/settings', $required + ['meta_pixel_id' => '477674176286892'])->assertSessionHasNoErrors();
+        $this->assertSame('477674176286892', Setting::get('meta_pixel_id'));
+    }
+
     public function test_invalid_or_unverified_enquiries_are_rejected(): void
     {
         $this->captcha();

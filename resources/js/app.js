@@ -58,7 +58,7 @@ Alpine.data('consent', () => ({
         writeCookie('pqd_consent', granted ? 'granted' : 'denied', 180);
         const state = granted ? 'granted' : 'denied';
         window.gtag?.('consent', 'update', { ad_storage: state, ad_user_data: state, ad_personalization: state, analytics_storage: state });
-        if (granted) persist();
+        if (granted) { persist(); window.pqdLoadMeta?.(); }
         else writeCookie('pqd_attr', '', 0);
         this.open = false;
     },

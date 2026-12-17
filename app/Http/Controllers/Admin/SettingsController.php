@@ -38,6 +38,7 @@ class SettingsController extends Controller
         ],
         'Tracking' => [
             'gtm_id' => ['Google Tag Manager container ID', 'text', ['nullable', 'regex:/^GTM-[A-Z0-9]{4,12}$/'], 'Looks like GTM-XXXXXXX. GA4 and Google Ads tags are set up inside GTM.'],
+            'meta_pixel_id' => ['Meta Pixel ID', 'text', ['nullable', 'regex:/^\d{10,20}$/'], 'Digits only. The site loads the pixel itself, after the visitor accepts cookies, and sends PageView and Lead. Do not also add a Meta Pixel tag in GTM or every event will count twice.'],
         ],
     ];
 

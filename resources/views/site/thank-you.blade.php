@@ -8,6 +8,8 @@
                     if (sessionStorage.getItem(key)) return;
                     sessionStorage.setItem(key, '1');
                     dataLayer.push({ event: 'generate_lead', lead_service: @js($lead['service']), lead_id: @js($lead['reference']) });
+                    // Meta Lead: the reference is the event ID, so a later server-side (Conversions API) send can be de-duplicated against it.
+                    if (window.fbq) fbq('track', 'Lead', { content_name: @js($lead['service']) }, { eventID: @js($lead['reference']) });
                 })();
             </script>
         </x-slot:head>
