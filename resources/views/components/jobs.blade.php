@@ -2,7 +2,7 @@
      A card with a photo can preselect its answer in the quiz. --}}
 @props(['heading', 'intro', 'pictured', 'listed', 'jobs', 'services', 'also' => null, 'drain' => false])
 @php
-    $card = 'group flex h-full overflow-hidden rounded-panel border border-line bg-white transition-shadow duration-200 hover:shadow-[0_24px_50px_-28px_rgb(27_31_49/0.45)] sm:flex-col';
+    $card = 'group flex h-full overflow-hidden rounded-panel border border-line bg-white transition-shadow duration-200 hover:shadow-[0_24px_50px_-28px_rgb(27_31_49/0.45)] flex-col';
     $columns = $drain ? 'lg:grid-cols-3' : 'lg:grid-cols-4';
 @endphp
 <section class="section">
@@ -13,13 +13,13 @@
             <p class="mt-6 inline-block rounded-full px-5 py-2 text-sm font-bold text-navy" style="background: var(--accent-tint)">Tap your problem to start your quote</p>
         </div>
 
-        <ul class="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:mt-16 {{ $columns }} lg:gap-8">
+        <ul class="rail mt-6 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:mt-16 {{ $columns }} lg:gap-8">
             @foreach ($pictured as $item)
                 @php([$photo, $pick] = $jobs[$item['title']])
                 <li>
                     <a href="#quote" class="{{ $card }}" @if ($pick) @click="$dispatch('pick-problem', @js($pick))" @endif>
-                        <span class="relative block w-28 shrink-0 overflow-hidden sm:aspect-[4/3] sm:w-full">
-                            <x-picture :base="'images/'.$photo" alt="" sizes="(min-width: 640px) 25vw, 7rem" class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                        <span class="relative block aspect-[4/3] w-full shrink-0 overflow-hidden">
+                            <x-picture :base="'images/'.$photo" alt="" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw" class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105" />
                         </span>
                         <span class="flex flex-1 flex-col p-4 sm:p-6">
                             <span class="font-display text-lg font-extrabold leading-snug text-navy">{{ $item['title'] }}</span>

@@ -23,7 +23,7 @@
         <h1 class="text-sm font-bold uppercase tracking-widest !text-white/80 sm:text-base">{{ $c['h1'] }}</h1>
         <h2 class="mt-3 !text-[1.9rem] !text-white sm:!text-5xl">{{ $c['headline'] ?: $c['h1'] }}</h2>
         <p class="mt-4 hidden text-lg leading-8 text-white/85 sm:block">{{ $c['subheading'] }}</p>
-        <x-ticks class="mt-4 justify-center !text-white lg:justify-start" :items="['Free to use', 'No obligation', 'Up to 3 quotes']" />
+        <x-ticks class="mt-4 max-sm:hidden justify-center !text-white lg:justify-start" :items="['Free to use', 'No obligation', 'Up to 3 quotes']" />
         <x-slot:quiz>
             <h2 class="!text-xl sm:!text-2xl mb-1">{{ $c['form_heading'] }}</h2>
             <x-enquiry-form :category="$category" />

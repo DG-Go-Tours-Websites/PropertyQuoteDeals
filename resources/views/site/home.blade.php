@@ -7,7 +7,7 @@
     <x-hero-quiz base="images/home-hero" alt="A family and their dog sitting in a garden">
         <h1 class="!text-[1.9rem] !text-white sm:!text-5xl">{{ $h1 }}</h1>
         <p class="mt-4 hidden text-lg leading-8 text-white/85 sm:block">{{ Setting::get('home_intro') }}</p>
-        <x-ticks class="mt-4 justify-center !text-white lg:justify-start" :items="['Free to use', 'No obligation', 'Up to 3 quotes']" />
+        <x-ticks class="mt-4 max-sm:hidden justify-center !text-white lg:justify-start" :items="['Free to use', 'No obligation', 'Up to 3 quotes']" />
         <x-slot:quiz>
             <p class="text-center text-sm font-medium text-muted">Free · No obligation · About 2 minutes</p>
             <h2 class="mt-2 !text-xl sm:!text-2xl text-center">What do you need help with?</h2>

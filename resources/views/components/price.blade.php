@@ -20,9 +20,9 @@
             <h2>{{ $heading }}</h2>
             <p class="mt-5 text-lg leading-8 text-muted">{{ $intro }}</p>
         </div>
-        <ul class="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:mt-16 lg:grid-cols-4">
+        <ul class="rail mt-6 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:mt-16 lg:grid-cols-4">
             @foreach ($factors as [$icon, $title, $line])
-                <li class="flex gap-4 rounded-panel border border-line bg-white p-5 sm:flex-col sm:p-7">
+                <li class="flex flex-col gap-4 rounded-panel border border-line bg-white p-6 sm:p-7">
                     <span class="flex size-14 shrink-0 items-center justify-center rounded-full" style="background: var(--accent); color: var(--accent-ink)"><x-icon :name="$icon" class="size-7" /></span>
                     <div>
                         <h3 class="!text-lg">{{ $title }}</h3>

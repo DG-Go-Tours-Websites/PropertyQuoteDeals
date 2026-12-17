@@ -52,6 +52,10 @@
     .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
     .section { @apply py-20 sm:py-28 lg:py-32; }
     .band { @apply py-14 sm:py-20; }
+    /* Phones: a row of boxes becomes a swipeable carousel, the next box peeking in. From sm up it is a normal grid. */
+    .rail { @apply -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pt-5 pb-6 sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0; scrollbar-width: none; }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail > * { @apply w-[82%] shrink-0 snap-center sm:w-auto; }
     .btn-accent { @apply btn hover:brightness-95; background: var(--accent); color: var(--accent-ink); }
     .btn-pest { @apply btn bg-pest text-navy hover:brightness-95; }
     .btn-drain { @apply btn bg-drain text-white hover:brightness-110; }

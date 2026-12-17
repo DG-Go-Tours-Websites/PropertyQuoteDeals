@@ -21,7 +21,7 @@
             <p class="mt-5 text-lg text-muted">The same job, two ways of getting quotes.</p>
         </div>
 
-        <div class="relative mt-12 grid gap-14 md:grid-cols-2 md:gap-0 lg:mt-16">
+        <div class="rail relative mt-6 sm:mt-12 sm:gap-14 md:grid-cols-2 md:gap-0 lg:mt-16">
             <div class="rounded-panel border border-line bg-white px-6 py-8 sm:px-10 sm:py-10 md:rounded-r-none md:border-r-0 md:pr-14">
                 <h3 class="!text-xl sm:!text-2xl !text-muted">Ringing round yourself</h3>
                 <ul class="mt-6 divide-y divide-line">

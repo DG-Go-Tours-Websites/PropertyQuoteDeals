@@ -7,7 +7,7 @@
             <h2>{{ $heading }}</h2>
             @if ($chips)<p class="mt-4 text-lg text-muted">{{ $intro }}</p>@endif
         </div>
-        <ol class="mx-auto mt-12 grid max-w-md gap-6 md:max-w-none md:grid-cols-3 lg:gap-8">
+        <ol class="rail mt-7 sm:mx-auto sm:mt-12 sm:max-w-md sm:gap-6 md:max-w-none md:grid-cols-3 lg:gap-8">
             @foreach ($items as $i => $item)
                 <li class="flex flex-col overflow-hidden rounded-panel bg-white shadow-[0_24px_50px_-28px_rgb(27_31_49/0.4)]">
                     <div class="flex h-52 items-center justify-center px-5" style="background: var(--accent-tint)" aria-hidden="true">
