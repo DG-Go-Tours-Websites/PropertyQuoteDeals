@@ -14,7 +14,7 @@ class ResourceController extends Controller
 {
     /** Keys every category needs, so a new one renders before all its copy is written. */
     private const CATEGORY_DEFAULTS = [
-        'content' => ['card_text' => '', 'card_list' => '', 'quote_label' => '', 'h1' => '', 'subheading' => '', 'intro' => '', 'points' => [], 'form_heading' => '', 'services_heading' => '', 'cards' => [], 'also' => '', 'steps' => [], 'price_heading' => '', 'price_text' => '', 'final_heading' => '', 'final_text' => '', 'cross_text' => ''],
+        'content' => ['card_text' => '', 'card_list' => '', 'quote_label' => '', 'h1' => '', 'headline' => '', 'why' => [], 'subheading' => '', 'intro' => '', 'points' => [], 'form_heading' => '', 'services_heading' => '', 'cards' => [], 'also' => '', 'steps' => [], 'price_heading' => '', 'price_text' => '', 'final_heading' => '', 'final_text' => '', 'cross_text' => ''],
         'form' => ['intro' => '', 'problem_label' => '', 'problems' => [], 'property_types' => [], 'urgencies' => [], 'safety_note' => '', 'questions' => [], 'consent' => ''],
     ];
 

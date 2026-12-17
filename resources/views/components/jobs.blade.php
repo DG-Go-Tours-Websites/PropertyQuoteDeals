@@ -9,7 +9,7 @@
     <div class="wrap">
         <div class="mx-auto max-w-3xl text-center">
             <h2>{{ $heading }}</h2>
-            <p class="mt-5 text-lg leading-8 text-muted">{{ $intro }}</p>
+            @if ($intro)<p class="mt-5 text-lg leading-8 text-muted">{{ $intro }}</p>@endif
             <p class="mt-6 inline-block rounded-full px-5 py-2 text-sm font-bold text-navy" style="background: var(--accent-tint)">Tap your problem to start your quote</p>
         </div>
 

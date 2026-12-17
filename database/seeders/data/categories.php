@@ -7,6 +7,12 @@ $points = fn (string $trade) => [
     ['title' => 'Up to 3 Quotes', 'text' => "From local {$trade} companies."],
     ['title' => 'Local to You', 'text' => 'Companies that cover Mullingar, Westmeath, the Midlands and across Ireland.'],
 ];
+$why = fn (string $trade) => [
+    ['title' => 'One Form, Not Lots of Calls', 'text' => "Fill in one short form instead of ringing round {$trade} companies."],
+    ['title' => 'Up to 3 Quotes to Compare', 'text' => 'See different prices and timings side by side.'],
+    ['title' => 'Checked Local Companies', 'text' => 'We check every company before it joins.'],
+    ['title' => 'Free, With No Pressure', 'text' => 'You only pay the company you choose, and you never have to accept a quote.'],
+];
 $consent = fn (string $trade) => "I agree that Property Quote Deals can send my details to up to 3 local {$trade} companies so they can contact me with a quote. I have read the Privacy Policy.";
 $card = fn (string $title, string $text) => compact('title', 'text');
 
@@ -20,9 +26,11 @@ return [
             'card_text' => 'Blocked sinks, toilets and outside drains, CCTV surveys and septic tanks.',
             'card_list' => 'Drain unblocking · Drain jetting · CCTV surveys · Repairs and relining · Septic tanks · Grease traps',
             'quote_label' => 'Get Drain Quotes',
-            'h1' => 'Blocked Drain? Get Up to 3 Free Quotes',
-            'subheading' => 'One short form. Up to 3 local drain companies in Mullingar, Westmeath, the Midlands and across Ireland send you their quotes.',
-            'intro' => "Tell us what's wrong. We'll match you with local drain companies. They send you their quotes and you pick the one you like.",
+            'h1' => 'Drain Cleaning Quotes Ireland',
+            'headline' => 'Blocked Drain? Get Up to 3 Free Quotes From Local Drain Companies',
+            'subheading' => "Tell us what's wrong. We'll match you with local, vetted drain companies. They send you their quotes and you pick the one you like.",
+            'intro' => '',
+            'why' => $why('drain'),
             'points' => $points('drain cleaning'),
             'form_heading' => 'Get Your Free Drain Quotes',
             'services_heading' => 'Drain Jobs Our Companies Can Help With',
@@ -66,9 +74,11 @@ return [
             'card_text' => 'Rats, mice, wasps, ants, bed bugs and more.',
             'card_list' => 'Rats · Mice · Wasps · Ants · Bed bugs · Cockroaches · Fleas · Birds',
             'quote_label' => 'Get Pest Control Quotes',
-            'h1' => 'Rats, Mice or Wasps? Get Up to 3 Free Quotes',
-            'subheading' => 'One short form. Up to 3 local pest control companies in Mullingar, Westmeath, the Midlands and across Ireland send you their quotes.',
-            'intro' => "Rats, mice, wasps, ants, bed bugs and more. Tell us what you've found. We'll match you with local companies. They send you their quotes and you pick the one you like.",
+            'h1' => 'Pest Control Quotes Ireland',
+            'headline' => 'Got Pests? Get Up to 3 Free Quotes From Local Pest Control Companies',
+            'subheading' => "Rats, mice, wasps, ants, bed bugs and more. Tell us what you've found. We'll match you with local, vetted companies. They send you their quotes and you pick the one you like.",
+            'intro' => '',
+            'why' => $why('pest control'),
             'points' => $points('pest control'),
             'form_heading' => 'Get Your Free Pest Control Quotes',
             'services_heading' => 'Pests Our Companies Can Help With',

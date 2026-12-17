@@ -1,4 +1,4 @@
-@props(['items', 'heading' => 'Our Simple 3‑Step Process', 'chips' => [], 'intro' => 'One short form. You stay in charge of who you hire.'])
+@props(['items', 'heading' => 'How It Works', 'chips' => [], 'intro' => 'One short form. You stay in charge of who you hire.'])
 {{-- Given chips, each card draws what happens at that step. Without them it shows an icon.
      The drawings are decoration: no company names, prices or ratings. --}}
 <section class="section" style="background: var(--cream)">

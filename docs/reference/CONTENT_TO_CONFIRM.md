@@ -2,7 +2,7 @@
 
 ## Claims in the supplied copy
 
-- [ ] "We check every company before it joins" and "vetted" were removed until confirmed. If checks are done, describe them in Settings.
+- [ ] "We check every company before it joins" and "vetted" are on the site because the supplied copy says so. Confirm the checks really happen, and describe them in Settings so the "How We Check Companies" section appears.
 - [ ] "From €80": one Westmeath company's advertised price. Still current, and do they agree to its use?
 - [ ] "Safe treatment of nests", "Humane deterrents", "cleared quickly": can partner companies support these?
 - [ ] "Based in the Midlands" and coverage "across Ireland": which counties have companies today?
@@ -10,7 +10,7 @@
 ## Changes made to the supplied copy
 
 - Brand written as "Property Quote Deals" (matches the logo and domain; the document says "Deal").
-- Thank You page says "We've received your request", because leads are sent to companies by hand.
+- Thank You page uses the supplied wording ("Your Request Has Been Sent", "We've sent you a confirmation"). Leads are sent to companies by hand and the email is optional, so check this stays true.
 
 ## Missing details
 

@@ -9,7 +9,7 @@ return [
         ['Who does the work?', 'A local company, not Property Quote Deals. We match you with companies and pass on your request.'],
         ['How many quotes will I get?', 'Up to 3. Sometimes there may be fewer, if fewer companies cover your area.'],
         $decline,
-        ['What should I ask a company before I agree?', "Ask if they are insured, what the price includes and whether it is fixed or an estimate."],
+        ['Are the companies checked?', "Yes. We check every company before it joins. Always ask a company about insurance and what's included before you agree a price."],
         ['Which areas do you cover?', "We're based in the Midlands and work with local companies in Westmeath and nearby counties. We also match people with companies in other parts of Ireland."],
         ['What happens to my details?', "We send them to up to 3 local companies so they can contact you with a quote. We don't sell them to anyone else."],
     ],

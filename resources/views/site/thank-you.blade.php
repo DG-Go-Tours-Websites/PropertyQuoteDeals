@@ -13,12 +13,12 @@
         </x-slot:head>
     @endif
     <x-page-header title="Thank You">
-        <p class="font-display text-2xl font-bold text-white">We've received your request</p>
-        <p class="mt-2">We'll send it to up to 3 local companies that cover your area.</p>
+        <p class="font-display text-2xl font-bold text-white">Your Request Has Been Sent</p>
+        <p class="mt-2">We've sent your request to local companies that cover your area. You'll get up to 3 quotes.</p>
         @if ($lead)<p class="mt-2 text-base">Your reference: <strong>{{ $lead['reference'] }}</strong></p>@endif
     </x-page-header>
     <x-steps heading="What Happens Next" :items="[
-        ['title' => 'We Pass It On', 'text' => 'If you gave us your email, we\'ve sent you a confirmation. Check your spam folder if you don\'t see it.'],
+        ['title' => 'Check Your Email', 'text' => 'We\'ve sent you a confirmation. If you don\'t see it, check your spam folder.'],
         ['title' => 'Companies Get in Touch', 'text' => 'They\'ll ring or email you to confirm the details and give a quote. Please keep your phone nearby.'],
         ['title' => 'Compare and Choose', 'text' => 'Take your time. Pick the company you like, or none at all.'],
     ]" />

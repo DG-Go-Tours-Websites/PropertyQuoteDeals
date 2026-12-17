@@ -57,13 +57,21 @@
         ['title' => 'Compare and Choose', 'text' => 'The companies contact you with their quotes. Pick one, or none.'],
     ]" />
 
+    <x-why heading="Why Use Property Quote Deals?" :items="[
+        ['title' => 'One Form, Not Lots of Calls', 'text' => 'Fill in one short form instead of ringing round.'],
+        ['title' => 'Up to 3 Quotes to Compare', 'text' => 'See different prices and timings side by side.'],
+        ['title' => 'Local Companies', 'text' => 'We match you with companies that cover your area, including Mullingar, Westmeath and the Midlands.'],
+        ['title' => 'Free, With No Pressure', 'text' => 'It costs nothing to use. You only pay the company you choose, and you never have to accept a quote.'],
+        ['title' => 'Serving Homeowners Across Ireland', 'text' => 'Based in the Midlands, matching people with local companies across the country.'],
+    ]" />
+
     <x-checklist />
 
     <x-about-us />
 
     <x-faqs :faqs="$faqs" />
 
-    <x-cta heading="Get Your Free Quotes Today" text="Pick a service and tell us what you need. It takes about 2 minutes.">
+    <x-cta eyebrow="Ready to Get Your Quotes?" heading="Get Your Free Quotes Today" text="Pick a service and tell us what you need. It takes about 2 minutes.">
         @foreach ($categories as $c)<a class="btn-navy" href="{{ $c->url() }}#quote">{{ $c->content['quote_label'] }} <x-icon name="arrow" /></a>@endforeach
     </x-cta>
 </x-layout>

@@ -17,7 +17,7 @@ class ContentSeeder extends Seeder
         foreach ([
             'brand_name' => 'Property Quote Deals',
             'home_h1' => 'Get Up to 3 Free Quotes From Local Companies',
-            'home_intro' => "Tell us what you need and we'll match you with local companies. Compare their quotes and choose the one you like. It's free, with no obligation.",
+            'home_intro' => "Tell us what you need and we'll match you with local, vetted companies. Compare their quotes and choose the one you like. It's free, with no obligation.",
             'home_seo_title' => 'Free Drain Cleaning & Pest Control Quotes Ireland',
             'home_seo_description' => 'Get up to 3 free quotes from local drain cleaning and pest control companies in the Midlands and across Ireland. Free to use, no obligation.',
         ] as $key => $value) {

@@ -59,7 +59,7 @@ class SiteTest extends TestCase
 
     public function test_each_host_serves_its_own_page_with_one_h1(): void
     {
-        foreach (['http://localhost/' => 'Get Up to 3 Free Quotes', self::PEST.'/' => 'Rats, Mice or Wasps?', self::DRAIN.'/' => 'Blocked Drain?'] as $url => $heading) {
+        foreach (['http://localhost/' => 'Get Up to 3 Free Quotes', self::PEST.'/' => 'Got Pests?', self::DRAIN.'/' => 'Blocked Drain?'] as $url => $heading) {
             $html = $this->get($url)->assertOk()->assertSee($heading)->getContent();
             $this->assertSame(1, substr_count($html, '<h1'), $url);
         }
@@ -127,7 +127,7 @@ class SiteTest extends TestCase
     public function test_optional_sections_stay_hidden_until_filled_in(): void
     {
         $this->get(self::PEST.'/')->assertSee('Ringing Round vs One Form')->assertSee('Before You Accept a Quote')
-            ->assertDontSee('How We Check Companies')->assertDontSee('Areas We Cover')->assertDontSee('Behind Property Quote Deals')->assertDontSee('vetted');
+            ->assertDontSee('How We Check Companies')->assertDontSee('Areas We Cover')->assertDontSee('Behind Property Quote Deals');
 
         Setting::put('checks_text', "Insurance\nTrading address");
         Setting::put('coverage_areas', 'Westmeath');
