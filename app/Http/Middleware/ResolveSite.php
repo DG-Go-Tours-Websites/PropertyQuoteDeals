@@ -22,6 +22,11 @@ class ResolveSite
         }
 
         $main = config('site.main_subdomain');
+        // The old main host (app.) permanently forwards to the root domain once the root is the main site.
+        if (! $main && $host === 'app.'.$domain) {
+            return redirect()->away(Site::main($request->getRequestUri()), 301);
+        }
+
         if (str_ends_with($host, '.'.$domain) && $host !== strtolower($main.'.'.$domain)) {
             $subdomain = substr($host, 0, -strlen('.'.$domain));
             $category = Category::where('subdomain', $subdomain)->where('is_published', true)->first();

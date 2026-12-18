@@ -429,6 +429,13 @@ class SiteTest extends TestCase
         $this->actingAs($staff)->get('http://localhost/admin/manage/users')->assertForbidden();
     }
 
+    public function test_old_app_host_redirects_to_the_root_once_the_root_is_main(): void
+    {
+        config(['site.main_subdomain' => null]);
+        $this->get('http://app.localhost/admin/login?x=1')->assertStatus(301)->assertRedirect('http://localhost/admin/login?x=1');
+        $this->get('http://localhost/')->assertOk();
+    }
+
     public function test_sign_in_works_with_email_or_username(): void
     {
         User::create(['name' => 'Una', 'username' => 'Una.Ops', 'email' => 'una@example.com', 'password' => 'password-123', 'role' => 'editor']);

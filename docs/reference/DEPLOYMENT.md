@@ -8,7 +8,7 @@ The root domain currently runs WordPress, including `/painting/` and `/powerwash
 
 1. Point `pestcontrol.`, `draincleaning.` and `app.propertyquotedeals.com` at the new app.
 2. Set `SITE_MAIN_SUBDOMAIN=app`. The admin, privacy, terms and contact pages are then served from `app.`, which is marked noindex.
-3. Move the root domain later: recreate or proxy the painting and power-washing pages, point the root here, clear `SITE_MAIN_SUBDOMAIN` and run `php artisan config:cache`. `/about-us` and `/contact-us` already redirect. Export the full WordPress URL list and map every other URL first.
+3. Moving the root domain (done when `SITE_MAIN_SUBDOMAIN` is empty; `app.` then 301-redirects to the root): recreate or proxy the painting and power-washing pages, point the root here, clear `SITE_MAIN_SUBDOMAIN` and run `php artisan config:cache`. `/about-us` and `/contact-us` already redirect. Export the full WordPress URL list and map every other URL first.
 
 ## Server
 
