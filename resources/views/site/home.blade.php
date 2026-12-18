@@ -57,7 +57,7 @@
         ['title' => 'Compare and Choose', 'text' => 'The companies contact you with their quotes. Pick one, or none.'],
     ]" />
 
-    <x-why heading="Why Use Property Quote Deals?" :items="[
+    <x-why heading="Why Use Property Quote Deals?" lead="One short form, up to 3 local quotes to compare, and no cost or obligation." :items="[
         ['title' => 'One Form, Not Lots of Calls', 'text' => 'Fill in one short form instead of ringing round.'],
         ['title' => 'Up to 3 Quotes to Compare', 'text' => 'See different prices and timings side by side.'],
         ['title' => 'Local Companies', 'text' => 'We match you with companies that cover your area, including Mullingar, Westmeath and the Midlands.'],
