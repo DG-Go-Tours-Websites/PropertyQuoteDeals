@@ -1,16 +1,17 @@
 <div class="overflow-x-auto">
-    <table class="w-full text-left text-sm">
-        <thead><tr class="border-b border-line">@foreach (['Reference', 'Received', 'Service', 'Name', 'Location', 'Status'] as $h)<th class="py-2 pr-4">{{ $h }}</th>@endforeach</tr></thead>
+    <table>
+        <thead><tr>@foreach (['Lead', 'Service', 'Location', 'Received', 'Status'] as $h)<th>{{ $h }}</th>@endforeach</tr></thead>
         <tbody>
             @forelse ($enquiries as $e)
-                <tr class="border-b border-line">
-                    <td class="py-2.5 pr-4"><a class="font-semibold underline" href="{{ route('admin.enquiries.show', $e) }}">{{ $e->reference }}</a></td>
-                    <td class="pr-4 whitespace-nowrap">{{ $e->created_at->timezone('Europe/Dublin')->format('d M H:i') }}</td>
-                    <td class="pr-4">{{ $e->category->name }}</td><td class="pr-4">{{ $e->full_name }}</td>
-                    <td class="pr-4">{{ $e->town }}, {{ $e->county }}</td><td>{{ \App\Models\Enquiry::STATUSES[$e->status] ?? $e->status }}</td>
+                <tr>
+                    <td><a class="font-semibold text-navy hover:underline" href="{{ route('admin.enquiries.show', $e) }}">{{ $e->full_name }}</a><p class="text-xs text-muted">{{ $e->reference }} · {{ $e->phone }}</p></td>
+                    <td>{{ $e->category->name }}</td>
+                    <td>{{ implode(', ', array_filter([$e->town, $e->county])) }}</td>
+                    <td class="whitespace-nowrap text-muted">{{ $e->created_at->timezone('Europe/Dublin')->format('d M, H:i') }}</td>
+                    <td><span class="badge badge-{{ $e->status }}">{{ \App\Models\Enquiry::STATUSES[$e->status] ?? $e->status }}</span></td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="py-4 text-muted">No enquiries found.</td></tr>
+                <tr><td colspan="5" class="py-8 text-center text-muted">No enquiries found.</td></tr>
             @endforelse
         </tbody>
     </table>

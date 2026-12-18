@@ -1,14 +1,14 @@
 @php($label = \App\Support\AdminResources::all()[$resource])
 <x-admin :title="$label">
-    @unless ($def['locked'] ?? false)<a class="btn-navy mb-4" href="{{ route('admin.resource.create', $resource) }}">Add new</a>@endunless
+    <x-slot:actions>@unless ($def['locked'] ?? false)<a class="btn-navy" href="{{ route('admin.resource.create', $resource) }}">Add new</a>@endunless</x-slot:actions>
     <div class="card overflow-x-auto">
-        <table class="w-full text-left text-sm">
-            <thead><tr class="border-b border-line">@foreach ($def['columns'] as $heading)<th class="py-2 pr-4">{{ $heading }}</th>@endforeach<th class="py-2">Actions</th></tr></thead>
+        <table>
+            <thead><tr>@foreach ($def['columns'] as $heading)<th>{{ $heading }}</th>@endforeach<th>Actions</th></tr></thead>
             <tbody>
                 @forelse ($records as $record)
-                    <tr class="border-b border-line align-top">
-                        @foreach ($def['columns'] as $column => $heading)<td class="py-2.5 pr-4">{{ data_get($record, $column) }}</td>@endforeach
-                        <td class="py-1.5"><div class="flex flex-wrap items-center gap-2">
+                    <tr class="align-top">
+                        @foreach ($def['columns'] as $column => $heading)<td>{{ data_get($record, $column) }}</td>@endforeach
+                        <td><div class="flex flex-wrap items-center gap-2">
                             <a class="btn-outline !min-h-0 !px-3 !py-1.5" href="{{ route('admin.resource.edit', [$resource, $record->id]) }}">Edit</a>
                             @foreach ($def['toggles'] ?? [] as $field => $name)
                                 <form method="post" action="{{ route('admin.resource.toggle', [$resource, $record->id, $field]) }}">@csrf<button class="btn-outline !min-h-0 !px-3 !py-1.5" aria-pressed="{{ $record->{$field} ? 'true' : 'false' }}">{{ $name }}: {{ $record->{$field} ? 'Yes' : 'No' }}</button></form>

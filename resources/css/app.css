@@ -89,3 +89,57 @@
 }
 
 @keyframes rise { from { opacity: 0; translate: 0 14px; } }
+
+/* Admin area: everything is scoped under .adm so the public site is untouched. */
+@layer components {
+    .adm { @apply bg-[#f4f5f7] text-ink text-[15px]; }
+    .adm-shell { @apply min-h-screen lg:flex; }
+    .adm-side { @apply fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-navy text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:translate-x-0; }
+    .adm-side.is-open { @apply translate-x-0; }
+    .adm-scrim { @apply fixed inset-0 z-30 bg-navy/60 lg:hidden; }
+    .adm-brand { @apply flex items-center gap-3 border-b border-white/10 px-5 py-5; }
+    .adm-mark { @apply grid size-10 shrink-0 place-items-center rounded-ui bg-pest text-sm font-extrabold text-navy; }
+    .adm-nav { @apply flex-1 overflow-y-auto px-3 py-3; }
+    .adm-group { @apply mt-4 mb-1.5 px-3 text-[11px] font-bold uppercase tracking-widest text-white/45 first:mt-0; }
+    .adm-link { @apply block rounded-ui px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white; }
+    .adm-link.is-active { @apply bg-white font-semibold text-navy; }
+    .adm-user { @apply border-t border-white/10 px-5 py-4; }
+    .adm-mini { @apply rounded-ui border border-white/25 px-3 py-1.5 text-white/90 hover:bg-white/10; }
+    .adm-main { @apply min-w-0 flex-1; }
+    .adm-top { @apply sticky top-0 z-20 flex items-center gap-3 bg-navy px-4 py-3 text-white lg:hidden; }
+    .adm-burger { @apply grid size-10 place-items-center rounded-ui border border-white/30 text-xl; }
+    .adm-page { @apply mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8; }
+    .adm-head { @apply mb-6 flex flex-wrap items-center justify-between gap-3; }
+    .adm-head h1 { @apply !text-2xl !leading-tight !tracking-tight sm:!text-3xl; }
+    .adm-alert { @apply mb-4 rounded-ui border px-4 py-3 text-sm font-medium; }
+    .adm-alert.is-ok { @apply border-drain/30 bg-[#e8f3e6] text-drain; }
+    .adm-alert.is-warn { @apply border-[#e6c35c] bg-[#fff8e1] text-[#6b5900]; }
+    .adm-alert.is-bad { @apply border-danger/30 bg-[#fdeceb] text-danger; }
+
+    .adm .card { @apply rounded-panel border-line bg-white p-5 shadow-[0_1px_2px_rgba(26,31,51,.05)]; }
+    .adm h2 { @apply !text-base !font-bold !leading-snug !tracking-normal; }
+    .adm .btn { @apply min-h-10 px-4 py-2 text-sm; }
+    .adm .input { @apply min-h-11 text-sm; }
+    .adm .input:focus { @apply border-navy ring-2 ring-navy/15 outline-none; }
+    .adm .label { @apply text-[13px]; }
+    .adm .btn-outline { @apply bg-white; }
+
+    .adm table { @apply w-full text-left text-sm; }
+    .adm thead th { @apply border-b border-line pb-2.5 pr-4 text-[11px] font-bold uppercase tracking-wider text-muted; }
+    .adm tbody tr { @apply border-b border-line/70 last:border-0; }
+    .adm tbody tr:hover { @apply bg-mist/60; }
+    .adm tbody td { @apply py-3 pr-4; }
+
+    .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-mist text-muted; }
+    .badge-new { @apply bg-pest text-navy; }
+    .badge-contacted, .badge-inspection_scheduled { @apply bg-[#e3ecfb] text-[#1d4ba0]; }
+    .badge-quoted, .badge-in_progress { @apply bg-[#efe6fb] text-[#5b2fa0]; }
+    .badge-completed { @apply bg-[#e8f3e6] text-drain; }
+    .badge-lost { @apply bg-[#fdeceb] text-danger; }
+
+    .stat { @apply rounded-panel border border-line bg-white p-5 shadow-[0_1px_2px_rgba(26,31,51,.05)] border-l-4 border-l-navy; }
+    .stat.is-pest { @apply border-l-pest; }
+    .stat.is-drain { @apply border-l-drain; }
+    .stat p:first-child { @apply text-xs font-bold uppercase tracking-wider text-muted; }
+    .stat p:last-child { @apply mt-1 text-3xl font-extrabold text-navy; }
+}
