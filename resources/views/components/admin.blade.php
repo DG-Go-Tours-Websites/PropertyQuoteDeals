@@ -77,10 +77,14 @@
         </div>
     </div>
 @else
-    <main class="mx-auto grid min-h-screen max-w-md content-center gap-6 p-5">
-        <div class="text-center"><x-logo class="mx-auto !h-14 sm:!h-14"/><h1 class="mt-4">{{ $title }}</h1><p class="text-sm text-muted">Property Quote Deals admin</p></div>
-        @include('admin._flash')
-        {{ $slot }}
+    <main class="mx-auto grid min-h-screen w-full max-w-[26rem] content-center px-4 py-10">
+        <div class="rounded-panel border border-line bg-white p-6 shadow-[0_8px_30px_rgba(26,31,51,.07)] sm:p-8">
+            <a href="{{ \App\Support\Site::main() }}" class="mb-6 flex justify-center" aria-label="Property Quote Deals"><x-logo class="!h-14 sm:!h-14"/></a>
+            <h1 class="mb-1 text-center !text-2xl !leading-tight !tracking-tight">{{ $title }}</h1>
+            <p class="mb-6 text-center text-sm text-muted">Admin area for Property Quote Deals</p>
+            @include('admin._flash')
+            {{ $slot }}
+        </div>
     </main>
 @endauth
 </body>
