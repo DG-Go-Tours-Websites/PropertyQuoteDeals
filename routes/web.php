@@ -52,7 +52,7 @@ Route::prefix('admin')->group(function () {
         });
 
         Route::middleware('admin:admin')->group(function () {
-            Route::get('/settings', [Admin\SettingsController::class, 'edit'])->name('settings');
+            Route::get('/settings/{section?}', [Admin\SettingsController::class, 'edit'])->name('settings');
             Route::put('/settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
 
             Route::controller(Admin\LeadSheetController::class)->prefix('lead-sheet')->name('lead-sheet.')->group(function () {

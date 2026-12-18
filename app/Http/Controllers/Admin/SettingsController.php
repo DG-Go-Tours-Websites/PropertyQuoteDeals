@@ -42,14 +42,33 @@ class SettingsController extends Controller
         ],
     ];
 
-    public function edit(GoHighLevel $ghl)
+    /** slug => [menu label, icon, FIELDS group (null = no form)] */
+    public const SECTIONS = [
+        'business' => ['Business details', 'store', 'Business'],
+        'home-seo' => ['Home page and SEO', 'search', 'Home page and SEO'],
+        'sections' => ['Page sections', 'layout', 'Optional page sections (each stays hidden until filled in)'],
+        'tracking' => ['Tracking', 'chart', 'Tracking'],
+        'integrations' => ['Integrations', 'plug', null],
+    ];
+
+    public function edit(GoHighLevel $ghl, string $section = 'business')
     {
-        return view('admin.settings', ['groups' => self::FIELDS, 'crmEnabled' => $ghl->configured()]);
+        abort_unless(isset(self::SECTIONS[$section]), 404);
+        $group = self::SECTIONS[$section][2];
+
+        return view('admin.settings', [
+            'section' => $section,
+            'groups' => $group ? [$group => self::FIELDS[$group]] : [],
+            'crmEnabled' => $ghl->configured(),
+            'sheetOn' => app(\App\Services\LeadSheet::class)->configured(),
+        ]);
     }
 
     public function update(Request $request)
     {
-        $fields = array_merge(...array_values(self::FIELDS));
+        $section = $request->input('section');
+        $group = self::SECTIONS[$section][0 + 2] ?? null;
+        $fields = $group ? self::FIELDS[$group] : array_merge(...array_values(self::FIELDS));
         $data = $request->validate(array_map(fn ($f) => $f[2], $fields), [], array_map(fn ($f) => strtolower($f[0]), $fields));
         foreach ($fields as $key => $field) {
             if ($field[1] === 'image') {

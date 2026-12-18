@@ -11,15 +11,21 @@
 @auth
     @php
         $isAdmin = auth()->user()->role === 'admin';
-        $res = fn ($key, $label) => [$label, route('admin.resource.index', $key), 'admin/'.$key.'*'];
+        $res = fn ($key, $label, $icon) => [$label, route('admin.resource.index', $key), 'admin/'.$key.'*', $icon];
         $groups = [
-            'Overview' => [['Dashboard', route('admin.dashboard'), 'admin'], ['Enquiries', route('admin.enquiries.index'), 'admin/enquiries*']],
-            'Website content' => [$res('services', 'Services'), $res('categories', 'Service categories'), $res('areas', 'Service areas'), $res('pages', 'Pages'), $res('faqs', 'FAQs'), $res('testimonials', 'Testimonials'), ['Media library', route('admin.media.index'), 'admin/media*']],
-            'Partners' => [$res('companies', 'Partner companies')],
+            'Overview' => [['Dashboard', route('admin.dashboard'), 'admin', 'dashboard'], ['Enquiries', route('admin.enquiries.index'), 'admin/enquiries*', 'inbox']],
+            'Website content' => [$res('services', 'Services', 'briefcase'), $res('categories', 'Service categories', 'folder'), $res('areas', 'Service areas', 'pin'), $res('pages', 'Pages', 'page'), $res('faqs', 'FAQs', 'question'), $res('testimonials', 'Testimonials', 'chat'), ['Media library', route('admin.media.index'), 'admin/media*', 'image']],
+            'Partners' => [$res('companies', 'Partner companies', 'building')],
         ];
+        $settingsMenu = [];
         if ($isAdmin) {
-            $groups['System'] = [$res('users', 'Admin users'), ['Settings', route('admin.settings'), 'admin/settings*'], ['Google Sheet log', route('admin.lead-sheet.edit'), 'admin/lead-sheet*']];
+            $groups['System'] = [$res('users', 'Admin users', 'users')];
+            foreach (\App\Http\Controllers\Admin\SettingsController::SECTIONS as $slug => [$sLabel, $sIcon]) {
+                $settingsMenu[] = [$sLabel, route('admin.settings', $slug), $slug === 'business' ? ['admin/settings', 'admin/settings/business'] : ['admin/settings/'.$slug], $sIcon];
+            }
+            $settingsMenu[] = ['Google Sheet log', route('admin.lead-sheet.edit'), ['admin/lead-sheet*'], 'sheet'];
         }
+        $settingsOpen = $isAdmin && (request()->is('admin/settings*') || request()->is('admin/lead-sheet*'));
     @endphp
     <div class="adm-shell">
         <div class="adm-scrim" x-show="menu" x-cloak @click="menu = false"></div>
@@ -28,9 +34,21 @@
             <nav class="adm-nav">
                 @foreach ($groups as $group => $items)
                     <p class="adm-group">{{ $group }}</p>
-                    @foreach ($items as [$label, $href, $match])
-                        <a href="{{ $href }}" @class(['adm-link', 'is-active' => request()->is($match) && ! ($match === 'admin' && ! request()->is('admin'))])>{{ $label }}</a>
+                    @foreach ($items as [$label, $href, $match, $icon])
+                        <a href="{{ $href }}" @class(['adm-link', 'is-active' => request()->is($match)])><x-admin-icon :name="$icon"/>{{ $label }}</a>
                     @endforeach
+                    @if ($group === 'System' && $settingsMenu)
+                        <div x-data="{ open: @js($settingsOpen) }">
+                            <button type="button" class="adm-link w-full cursor-pointer" :class="open && 'is-parent'" @click="open = !open" :aria-expanded="open">
+                                <x-admin-icon name="cog"/><span class="flex-1 text-left">Settings</span><x-admin-icon name="chevron" class="adm-chev" ::class="open && 'rotate-180'"/>
+                            </button>
+                            <div x-show="open" x-cloak class="adm-sub">
+                                @foreach ($settingsMenu as [$label, $href, $matches, $icon])
+                                    <a href="{{ $href }}" @class(['adm-link', 'is-active' => request()->is($matches)])><x-admin-icon :name="$icon"/>{{ $label }}</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </nav>
             <div class="adm-user">

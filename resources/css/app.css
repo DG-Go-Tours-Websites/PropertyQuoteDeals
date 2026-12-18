@@ -101,7 +101,15 @@
     .adm-mark { @apply grid size-10 shrink-0 place-items-center rounded-ui bg-pest text-sm font-extrabold text-navy; }
     .adm-nav { @apply flex-1 overflow-y-auto px-3 py-3; }
     .adm-group { @apply mt-4 mb-1.5 px-3 text-[11px] font-bold uppercase tracking-widest text-white/45 first:mt-0; }
-    .adm-link { @apply block rounded-ui px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white; }
+    .adm-link { @apply flex items-center gap-3 rounded-ui px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white; }
+    .adm-link.is-parent { @apply text-white; }
+    .adm-icon { @apply size-[18px] shrink-0; }
+    .adm-chev { @apply size-4 opacity-60 transition-transform; }
+    .adm-sub { @apply ml-[1.4rem] mt-0.5 mb-1 space-y-0.5 border-l border-white/15 pl-2; }
+    .adm-sub .adm-link { @apply py-1.5; }
+    .adm-tab { @apply inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-mist; }
+    .adm-tab.is-active { @apply border-navy bg-navy text-white; }
+    .adm-badge-icon { @apply grid size-11 shrink-0 place-items-center rounded-ui bg-mist text-navy [&>svg]:size-6; }
     .adm-link.is-active { @apply bg-white font-semibold text-navy; }
     .adm-user { @apply border-t border-white/10 px-5 py-4; }
     .adm-mini { @apply rounded-ui border border-white/25 px-3 py-1.5 text-white/90 hover:bg-white/10; }

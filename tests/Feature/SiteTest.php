@@ -185,6 +185,18 @@ class SiteTest extends TestCase
         $this->assertSame(0, substr_count($this->get(self::PEST.'/thank-you')->getContent(), "fbq('track', 'Lead'"));
     }
 
+    public function test_settings_are_split_into_sections_that_save_on_their_own(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        foreach (['', '/business', '/home-seo', '/sections', '/tracking', '/integrations'] as $slug) {
+            $this->get('http://localhost/admin/settings'.$slug)->assertOk();
+        }
+        $this->get('http://localhost/admin/settings/nope')->assertNotFound();
+
+        $this->put('http://localhost/admin/settings', ['section' => 'tracking', 'gtm_id' => 'GTM-ABC1234'])->assertSessionHasNoErrors();
+        $this->assertSame('GTM-ABC1234', Setting::get('gtm_id'));
+    }
+
     public function test_meta_pixel_id_must_be_digits(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
