@@ -161,7 +161,7 @@ class AdminResources
                 'fields' => [
                     self::f('name', 'Name', 'text', 'required|max:80'),
                     self::f('email', 'Email', 'email', ['required', 'email', 'max:150', Rule::unique('users')->ignore($record?->id)]),
-                    self::f('username', 'Username', 'text', ['required', 'regex:/^[A-Za-z0-9._-]+$/', 'min:3', 'max:40', Rule::unique('users')->ignore($record?->id)], help: 'Letters, numbers, dots, dashes and underscores. Can be used instead of the email address to sign in.'),
+                    self::f('username', 'Username', 'text', ['required', 'regex:/^[A-Za-z0-9._ -]+$/', 'min:3', 'max:40', Rule::unique('users')->ignore($record?->id)], help: 'Letters, numbers, spaces, dots, dashes and underscores. Can be used instead of the email address to sign in.'),
                     self::f('role', 'Role', 'select', 'required|in:admin,editor,contributor', User::ROLES, 'Administrator: everything, including settings and users. Editor: enquiries plus website content (services, pages, FAQs, companies, media). Contributor: enquiries only (view, change status, add notes, send to companies).'),
                     self::f('password', 'Password', 'password', [$record?->id ? 'nullable' : 'required', 'min:10', 'max:100'], help: $record?->id ? 'Leave blank to keep the current password.' : 'At least 10 characters.'),
                     self::f('is_active', 'Can sign in', 'checkbox'),
