@@ -90,15 +90,16 @@
 
     @php($menu = ['Home' => Site::main()] + $categories->mapWithKeys(fn ($c) => [$c->name => $c->url()])->all() + ['FAQs' => url('/faqs'), 'About' => Site::main('about'), 'Contact' => Site::main('contact')])
     <header class="sticky top-0 z-30 border-b border-line bg-white">
-        <div class="wrap flex items-center justify-between gap-3 py-2.5">
+        <div class="wrap !max-w-7xl flex items-center justify-between gap-3 py-2.5 xl:gap-6">
             <a href="{{ Site::main() }}" class="shrink-0"><x-logo /><span class="sr-only">{{ $brand }} home</span></a>
             <nav aria-label="Main" class="hidden lg:flex items-center gap-1 text-sm font-medium text-navy">
                 @foreach ($menu as $label => $href)
-                    <a href="{{ $href }}" @class(['rounded-full px-3 py-2.5 hover:bg-mist', 'bg-mist font-bold' => $current?->name === $label]) @if ($current?->name === $label) aria-current="page" @endif>{{ $label }}</a>
+                    <a href="{{ $href }}" @class(['rounded-full px-2.5 py-2.5 hover:bg-mist xl:px-3', 'bg-mist font-bold' => $current?->name === $label]) @if ($current?->name === $label) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
             <div class="flex items-center gap-2">
-                @if ($phone)<a class="hidden py-2 font-bold whitespace-nowrap text-navy xl:block" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">{{ $phone }}</a>@endif
+                @if ($phone)<a class="hidden items-center gap-2 py-2 pr-1 font-bold whitespace-nowrap text-navy xl:flex" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}"><span class="grid size-9 place-items-center rounded-full bg-mist"><x-icon name="phone" class="size-[18px]" /></span>{{ $phone }}</a>
+                    <a class="hidden size-11 place-items-center rounded-full border border-line text-navy hover:bg-mist sm:grid xl:hidden" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" aria-label="Call {{ $phone }}"><x-icon name="phone" class="size-5" /></a>@endif
                 @if ($quoteHref)
                     <a href="{{ $quoteHref }}" class="btn-accent !min-h-11 !px-4 !py-2 !text-sm whitespace-nowrap"><span>Get <span class="hidden sm:inline">My Free </span>Quotes</span> <x-icon name="arrow" class="hidden size-4 sm:block" /></a>
                 @else
