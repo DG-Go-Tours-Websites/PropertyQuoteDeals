@@ -185,6 +185,39 @@ class SiteTest extends TestCase
         $this->assertSame(0, substr_count($this->get(self::PEST.'/thank-you')->getContent(), "fbq('track', 'Lead'"));
     }
 
+    public function test_google_ads_tag_loads_once_and_the_conversion_fires_once_per_lead(): void
+    {
+        $this->assertStringNotContainsString('gtag/js', $this->get(self::PEST.'/')->getContent());
+
+        Setting::put('google_ads_id', 'AW-18339912595');
+        Setting::put('google_ads_conversion', 'AW-18339912595/MEAlCNydmtQcEJO3k6lE');
+        Setting::put('google_ads_value', '1');
+        foreach (['http://localhost/', self::PEST.'/', self::DRAIN.'/', self::PEST.'/faqs'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, 'gtag/js?id=AW-18339912595'), $url);
+            $this->assertSame(1, substr_count($html, "gtag('config', 'AW-18339912595')"), $url);
+            $this->assertSame(0, substr_count($html, "gtag('event', 'conversion'"), $url);
+        }
+
+        $this->captcha();
+        Mail::fake();
+        $this->submit($this->payload());
+        $first = $this->get(self::PEST.'/thank-you')->getContent();
+        $this->assertSame(1, substr_count($first, "gtag('event', 'conversion'"));
+        $this->assertStringContainsString('AW-18339912595\/MEAlCNydmtQcEJO3k6lE', $first);
+        $this->assertStringContainsString('"transaction_id":"PQD-', $first);
+        $this->assertSame(0, substr_count($this->get(self::PEST.'/thank-you')->getContent(), "gtag('event', 'conversion'"));
+    }
+
+    public function test_google_ads_ids_must_be_in_the_right_shape(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        $this->put('http://localhost/admin/settings', ['section' => 'tracking', 'google_ads_id' => 'GTM-123'])->assertSessionHasErrors('google_ads_id');
+        $this->put('http://localhost/admin/settings', ['section' => 'tracking', 'google_ads_conversion' => '<script>'])->assertSessionHasErrors('google_ads_conversion');
+        $this->put('http://localhost/admin/settings', ['section' => 'tracking', 'google_ads_id' => 'AW-18339912595', 'google_ads_conversion' => 'AW-18339912595/MEAlCNydmtQcEJO3k6lE', 'google_ads_value' => '1.0'])->assertSessionHasNoErrors();
+        $this->assertSame('AW-18339912595', Setting::get('google_ads_id'));
+    }
+
     public function test_settings_are_split_into_sections_that_save_on_their_own(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));

@@ -13,6 +13,7 @@
     $availability = Setting::get('availability_text');
     $gtm = Setting::get('gtm_id');
     $pixel = Setting::get('meta_pixel_id');
+    $adsId = preg_match('/^AW-\d{8,12}$/', (string) Setting::get('google_ads_id')) ? Setting::get('google_ads_id') : null;
     $canonical ??= url()->current();
     // A temporary main host must not compete with the site that still owns the root domain.
     $noindex = $noindex || (! $current && config('site.main_subdomain'));
@@ -55,6 +56,11 @@
             return { ad_storage: s, ad_user_data: s, ad_personalization: s, analytics_storage: s };
         })());
     </script>
+    @if ($adsId)
+        {{-- Google Ads tag (gtag.js), loaded by the site. Consent Mode above keeps it cookieless until the visitor accepts. --}}
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $adsId }}"></script>
+        <script>gtag('js', new Date()); gtag('config', '{{ $adsId }}');</script>
+    @endif
     @if ($pixel)
         {{-- Meta Pixel, loaded by the site (not GTM). The queue below holds PageView/Lead; fbevents.js is only fetched once the visitor has accepted cookies. --}}
         <script>

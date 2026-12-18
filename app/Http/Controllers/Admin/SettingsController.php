@@ -39,6 +39,9 @@ class SettingsController extends Controller
         ],
         'Tracking' => [
             'gtm_id' => ['Google Tag Manager container ID', 'text', ['nullable', 'regex:/^GTM-[A-Z0-9]{4,12}$/'], 'Looks like GTM-XXXXXXX. GA4 and Google Ads tags are set up inside GTM.'],
+            'google_ads_id' => ['Google Ads tag ID', 'text', ['nullable', 'regex:/^AW-\d{8,12}$/'], 'Looks like AW-123456789. The site loads Google\'s tag itself, on every page, and respects the cookie choice. Do not also add this tag in Tag Manager or conversions will count twice.'],
+            'google_ads_conversion' => ['Google Ads lead conversion', 'text', ['nullable', 'regex:/^AW-\d{8,12}\/[A-Za-z0-9_-]{8,40}$/'], 'The "send_to" value from the conversion event snippet, e.g. AW-123456789/AbCdEfGhIj. Sent once when a lead reaches the thank-you page.'],
+            'google_ads_value' => ['Conversion value (EUR)', 'text', ['nullable', 'numeric', 'min:0', 'max:100000'], 'What each lead is worth in Google Ads. Leave blank to send no value.'],
             'meta_pixel_id' => ['Meta Pixel ID', 'text', ['nullable', 'regex:/^\d{10,20}$/'], 'Digits only. The site loads the pixel itself, after the visitor accepts cookies, and sends PageView and Lead. Do not also add a Meta Pixel tag in GTM or every event will count twice.'],
         ],
     ];
