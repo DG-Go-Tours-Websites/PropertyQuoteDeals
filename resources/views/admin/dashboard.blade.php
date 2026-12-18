@@ -17,9 +17,11 @@
         </div>
         <div class="card"><h2 class="mb-3">Quick actions</h2>
             <div class="grid gap-2">
-                <a class="btn-outline" href="{{ route('admin.resource.create', 'companies') }}">Add a partner company</a>
-                <a class="btn-outline" href="{{ route('admin.resource.create', 'services') }}">Add a service</a>
-                @if (auth()->user()->role === 'admin')<a class="btn-outline" href="{{ route('admin.lead-sheet.edit') }}">Google Sheet log</a>@endif
+                @if (auth()->user()->canEditContent())
+                    <a class="btn-outline" href="{{ route('admin.resource.create', 'companies') }}">Add a partner company</a>
+                    <a class="btn-outline" href="{{ route('admin.resource.create', 'services') }}">Add a service</a>
+                @endif
+                @if (auth()->user()->hasRole('admin'))<a class="btn-outline" href="{{ route('admin.lead-sheet.edit') }}">Google Sheet log</a>@endif
             </div>
         </div>
     </div>

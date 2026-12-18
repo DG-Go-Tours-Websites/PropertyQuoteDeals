@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
-use App\Services\Images;
 use App\Services\GoHighLevel;
+use App\Services\Images;
+use App\Services\LeadSheet;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller
@@ -60,7 +61,7 @@ class SettingsController extends Controller
             'section' => $section,
             'groups' => $group ? [$group => self::FIELDS[$group]] : [],
             'crmEnabled' => $ghl->configured(),
-            'sheetOn' => app(\App\Services\LeadSheet::class)->configured(),
+            'sheetOn' => app(LeadSheet::class)->configured(),
         ]);
     }
 

@@ -10,16 +10,19 @@
 <body class="adm" x-data="{ menu: false }" @keydown.escape.window="menu = false">
 @auth
     @php
-        $isAdmin = auth()->user()->role === 'admin';
-        $res = fn ($key, $label, $icon) => [$label, route('admin.resource.index', $key), 'admin/'.$key.'*', $icon];
+        $isAdmin = auth()->user()->hasRole("admin");
+        $res = fn ($key, $label, $icon) => [$label, route('admin.resource.index', $key), 'admin/manage/'.$key.'*', $icon];
         $groups = [
             'Overview' => [['Dashboard', route('admin.dashboard'), 'admin', 'dashboard'], ['Enquiries', route('admin.enquiries.index'), 'admin/enquiries*', 'inbox']],
+        ];
+        $canEdit = auth()->user()->canEditContent();
+        $groups += $canEdit ? [
             'Website content' => [$res('services', 'Services', 'briefcase'), $res('categories', 'Service categories', 'folder'), $res('areas', 'Service areas', 'pin'), $res('pages', 'Pages', 'page'), $res('faqs', 'FAQs', 'question'), $res('testimonials', 'Testimonials', 'chat'), ['Media library', route('admin.media.index'), 'admin/media*', 'image']],
             'Partners' => [$res('companies', 'Partner companies', 'building')],
-        ];
+        ] : [];
         $settingsMenu = [];
         if ($isAdmin) {
-            $groups['System'] = [$res('users', 'Admin users', 'users')];
+            $groups['System'] = [$res("users", "Users", "users")];
             foreach (\App\Http\Controllers\Admin\SettingsController::SECTIONS as $slug => [$sLabel, $sIcon]) {
                 $settingsMenu[] = [$sLabel, route('admin.settings', $slug), $slug === 'business' ? ['admin/settings', 'admin/settings/business'] : ['admin/settings/'.$slug], $sIcon];
             }
@@ -30,7 +33,7 @@
     <div class="adm-shell">
         <div class="adm-scrim" x-show="menu" x-cloak @click="menu = false"></div>
         <aside class="adm-side" :class="menu && 'is-open'" aria-label="Admin">
-            <div class="adm-brand"><span class="adm-mark" aria-hidden="true">PQ</span><div><p class="font-bold leading-tight">Property Quote Deals</p><p class="text-xs text-white/60">Admin</p></div></div>
+            <div class="adm-brand"><a href="{{ route('admin.dashboard') }}" aria-label="Property Quote Deals admin"><x-logo dark class="!h-11 sm:!h-11"/></a></div>
             <nav class="adm-nav">
                 @foreach ($groups as $group => $items)
                     <p class="adm-group">{{ $group }}</p>
@@ -53,7 +56,8 @@
             </nav>
             <div class="adm-user">
                 <p class="truncate text-sm font-semibold">{{ auth()->user()->name }}</p>
-                <p class="mb-3 truncate text-xs text-white/60">{{ auth()->user()->email }}</p>
+                <p class="truncate text-xs text-white/60">{{ auth()->user()->email }}</p>
+                <p class="mb-3 text-xs font-semibold text-pest">{{ auth()->user()->role_label }}</p>
                 <div class="flex gap-2 text-sm">
                     <a class="adm-mini" href="{{ \App\Support\Site::main() }}" target="_blank" rel="noopener">View site</a>
                     <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="adm-mini cursor-pointer">Sign out</button></form>
@@ -63,7 +67,7 @@
         <div class="adm-main">
             <header class="adm-top">
                 <button type="button" class="adm-burger" @click="menu = true" aria-label="Open menu">☰</button>
-                <p class="font-bold">Property Quote Deals</p>
+                <a href="{{ route('admin.dashboard') }}" aria-label="Property Quote Deals admin"><x-logo dark class="!h-9 sm:!h-9"/></a>
             </header>
             <main class="adm-page">
                 <div class="adm-head"><h1>{{ $title }}</h1>@if ($actions)<div class="flex flex-wrap gap-2">{{ $actions }}</div>@endif</div>
@@ -74,7 +78,7 @@
     </div>
 @else
     <main class="mx-auto grid min-h-screen max-w-md content-center gap-6 p-5">
-        <div class="text-center"><span class="adm-mark mx-auto" aria-hidden="true">PQ</span><h1 class="mt-3">{{ $title }}</h1><p class="text-sm text-muted">Property Quote Deals admin</p></div>
+        <div class="text-center"><x-logo class="mx-auto !h-14 sm:!h-14"/><h1 class="mt-4">{{ $title }}</h1><p class="text-sm text-muted">Property Quote Deals admin</p></div>
         @include('admin._flash')
         {{ $slot }}
     </main>

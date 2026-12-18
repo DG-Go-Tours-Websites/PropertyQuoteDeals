@@ -114,7 +114,7 @@ class ResourceController extends Controller
     private function definition(Request $request, string $resource): array
     {
         $def = AdminResources::get($resource);
-        abort_if(($def['admin'] ?? false) && $request->user()->role !== 'admin', 403);
+        abort_if(($def['admin'] ?? false) ? ! $request->user()->hasRole('admin') : ! $request->user()->canEditContent(), 403);
 
         return $def;
     }

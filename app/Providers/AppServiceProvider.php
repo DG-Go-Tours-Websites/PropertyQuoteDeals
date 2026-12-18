@@ -18,6 +18,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('enquiry', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perDay(30)->by($r->ip())]);
-        RateLimiter::for('login', fn (Request $r) => Limit::perMinute(5)->by(strtolower((string) $r->input('email')).'|'.$r->ip()));
+        RateLimiter::for('login', fn (Request $r) => Limit::perMinute(5)->by(strtolower((string) $r->input('login')).'|'.$r->ip()));
     }
 }

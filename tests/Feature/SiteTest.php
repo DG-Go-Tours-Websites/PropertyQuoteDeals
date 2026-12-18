@@ -336,7 +336,7 @@ class SiteTest extends TestCase
 
     public function test_only_admins_can_open_the_sheet_settings(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'staff', 'is_active' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'contributor', 'is_active' => true]));
         $this->get('http://localhost/admin/lead-sheet')->assertForbidden();
     }
 
@@ -423,10 +423,48 @@ class SiteTest extends TestCase
     public function test_admin_requires_sign_in_and_staff_cannot_reach_settings(): void
     {
         $this->get('http://localhost/admin')->assertRedirect();
-        $staff = User::create(['name' => 'S', 'email' => 's@example.com', 'password' => 'password-123', 'role' => 'staff']);
+        $staff = User::create(['name' => 'S', 'email' => 's@example.com', 'password' => 'password-123', 'role' => 'contributor']);
         $this->actingAs($staff)->get('http://localhost/admin')->assertOk();
         $this->actingAs($staff)->get('http://localhost/admin/settings')->assertForbidden();
         $this->actingAs($staff)->get('http://localhost/admin/manage/users')->assertForbidden();
+    }
+
+    public function test_sign_in_works_with_email_or_username(): void
+    {
+        User::create(['name' => 'Una', 'username' => 'Una.Ops', 'email' => 'una@example.com', 'password' => 'password-123', 'role' => 'editor']);
+
+        $this->post('http://localhost/admin/login', ['login' => 'UNA.ops', 'password' => 'password-123'])->assertRedirect();
+        $this->assertAuthenticated();
+        auth()->logout();
+        $this->post('http://localhost/admin/login', ['login' => 'una@example.com', 'password' => 'password-123'])->assertRedirect();
+        $this->assertAuthenticated();
+        auth()->logout();
+        $this->post('http://localhost/admin/login', ['login' => 'una.ops', 'password' => 'wrong'])->assertSessionHasErrors('login');
+        $this->assertGuest();
+    }
+
+    public function test_roles_limit_what_each_user_can_open(): void
+    {
+        $make = fn (string $role) => User::create(['name' => $role, 'username' => $role, 'email' => $role.'@example.com', 'password' => 'password-123', 'role' => $role]);
+
+        $contributor = $make('contributor');
+        $this->actingAs($contributor)->get('http://localhost/admin/enquiries')->assertOk();
+        $this->actingAs($contributor)->get('http://localhost/admin/manage/services')->assertForbidden();
+        $this->actingAs($contributor)->get('http://localhost/admin/media')->assertForbidden();
+        $this->actingAs($contributor)->get('http://localhost/admin/settings')->assertForbidden();
+
+        $editor = $make('editor');
+        $this->actingAs($editor)->get('http://localhost/admin/manage/services')->assertOk();
+        $this->actingAs($editor)->get('http://localhost/admin/media')->assertOk();
+        $this->actingAs($editor)->get('http://localhost/admin/manage/users')->assertForbidden();
+        $this->actingAs($editor)->get('http://localhost/admin/settings')->assertForbidden();
+        $this->actingAs($editor)->get('http://localhost/admin/lead-sheet')->assertForbidden();
+
+        $admin = $make('admin');
+        $this->actingAs($admin)->get('http://localhost/admin/manage/users')->assertOk();
+        $this->actingAs($admin)->post('http://localhost/admin/manage/users', ['name' => 'New', 'username' => 'new.user', 'email' => 'new@example.com', 'role' => 'editor', 'password' => 'long-password-1', 'is_active' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame('editor', User::where('username', 'new.user')->value('role'));
+        $this->actingAs($admin)->post('http://localhost/admin/manage/users', ['name' => 'Bad', 'username' => 'bad2', 'email' => 'bad@example.com', 'role' => 'owner', 'password' => 'long-password-1'])->assertSessionHasErrors('role');
     }
 
     public function test_every_admin_screen_loads(): void

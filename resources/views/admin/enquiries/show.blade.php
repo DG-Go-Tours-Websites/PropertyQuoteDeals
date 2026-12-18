@@ -33,7 +33,7 @@
                 <ul class="mb-3 text-sm">@foreach ($enquiry->companies as $c)<li>{{ $c->name }}: sent {{ \Illuminate\Support\Carbon::parse($c->pivot->sent_at)->timezone('Europe/Dublin')->format('d M H:i') }}</li>@endforeach</ul>
                 @if ($enquiry->companies->count() < 3)
                     @if ($available->isEmpty())
-                        <p class="text-sm text-muted">No other active company offers this service. <a class="underline" href="{{ route('admin.resource.create', 'companies') }}">Add one</a>.</p>
+                        <p class="text-sm text-muted">No other active company offers this service.@if (auth()->user()->canEditContent()) <a class="underline" href="{{ route('admin.resource.create', 'companies') }}">Add one</a>.@endif</p>
                     @else
                         <form method="post" action="{{ route('admin.enquiries.send', $enquiry) }}" onsubmit="return confirm('Email this customer\'s details to the selected companies?')">@csrf
                             @foreach ($available as $c)<label class="mb-2 flex gap-2 text-sm"><input type="checkbox" name="companies[]" value="{{ $c->id }}"> <span>{{ $c->name }} <span class="text-muted">{{ $c->counties }}</span></span></label>@endforeach
@@ -51,7 +51,7 @@
                 <form method="post" action="{{ route('admin.enquiries.note', $enquiry) }}" class="mb-4">@csrf<textarea class="input mb-2" name="body" rows="3" required aria-label="New note"></textarea><button class="btn-outline">Add note</button></form>
                 @foreach ($enquiry->notes as $note)<div class="mb-3 border-t border-line pt-2 text-sm"><p class="whitespace-pre-line">{{ $note->body }}</p><p class="text-muted">{{ $note->user?->name }}, {{ $note->created_at->diffForHumans() }}</p></div>@endforeach
             </div>
-            @if (auth()->user()->role === 'admin')
+            @if (auth()->user()->hasRole('admin'))
                 <form method="post" action="{{ route('admin.enquiries.destroy', $enquiry) }}" onsubmit="return confirm('Permanently delete this enquiry and its photos?')">@csrf @method('DELETE')<button class="btn-outline !text-danger">Delete enquiry</button></form>
             @endif
         </div>

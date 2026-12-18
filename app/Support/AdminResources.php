@@ -21,7 +21,7 @@ class AdminResources
     public static function all(): array
     {
         return ['services' => 'Services', 'categories' => 'Service categories', 'areas' => 'Service areas', 'pages' => 'Pages',
-            'faqs' => 'FAQs', 'testimonials' => 'Testimonials', 'companies' => 'Partner companies', 'users' => 'Admin users'];
+            'faqs' => 'FAQs', 'testimonials' => 'Testimonials', 'companies' => 'Partner companies', 'users' => 'Users'];
     }
 
     public static function get(string $key, ?object $record = null): array
@@ -157,11 +157,12 @@ class AdminResources
                 ],
             ],
             'users' => [
-                'model' => User::class, 'title' => 'name', 'columns' => ['name' => 'Name', 'email' => 'Email', 'role' => 'Role'], 'admin' => true,
+                'model' => User::class, 'title' => 'name', 'columns' => ['name' => 'Name', 'username' => 'Username', 'email' => 'Email', 'role_label' => 'Role'], 'admin' => true,
                 'fields' => [
                     self::f('name', 'Name', 'text', 'required|max:80'),
                     self::f('email', 'Email', 'email', ['required', 'email', 'max:150', Rule::unique('users')->ignore($record?->id)]),
-                    self::f('role', 'Role', 'select', 'required|in:admin,staff', ['staff' => 'Staff', 'admin' => 'Administrator']),
+                    self::f('username', 'Username', 'text', ['required', 'regex:/^[A-Za-z0-9._-]+$/', 'min:3', 'max:40', Rule::unique('users')->ignore($record?->id)], help: 'Letters, numbers, dots, dashes and underscores. Can be used instead of the email address to sign in.'),
+                    self::f('role', 'Role', 'select', 'required|in:admin,editor,contributor', User::ROLES, 'Administrator: everything, including settings and users. Editor: enquiries plus website content (services, pages, FAQs, companies, media). Contributor: enquiries only (view, change status, add notes, send to companies).'),
                     self::f('password', 'Password', 'password', [$record?->id ? 'nullable' : 'required', 'min:10', 'max:100'], help: $record?->id ? 'Leave blank to keep the current password.' : 'At least 10 characters.'),
                     self::f('is_active', 'Can sign in', 'checkbox'),
                 ],

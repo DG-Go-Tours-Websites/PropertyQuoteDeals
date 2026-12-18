@@ -14,7 +14,30 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /** Mirrors the column defaults, so a new model is correct before it is reloaded. */
-    protected $attributes = ['is_active' => true, 'role' => 'staff'];
+    public const ROLES = ['admin' => 'Administrator', 'editor' => 'Editor', 'contributor' => 'Contributor'];
+
+    protected $attributes = ['is_active' => true, 'role' => 'contributor'];
+
+    /** Administrator: everything. Editor: enquiries plus website content. Contributor: enquiries only. */
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return self::ROLES[$this->role] ?? ucfirst((string) $this->role);
+    }
+
+    public function setUsernameAttribute(?string $value): void
+    {
+        $this->attributes['username'] = $value === null ? null : strtolower(trim($value));
+    }
+
+    public function canEditContent(): bool
+    {
+        return $this->hasRole('admin', 'editor');
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -22,7 +45,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name', 'role', 'is_active',
+        'name', 'username', 'role', 'is_active',
         'email',
         'password',
     ];

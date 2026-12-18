@@ -15,10 +15,13 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
+        $data = $request->validate(['login' => 'required|string|max:150', 'password' => 'required|string']);
 
-        if (! Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'Those details do not match an active account.'])->onlyInput('email');
+        // The sign-in box takes an email address or a username.
+        $field = filter_var($data['login'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $login = $field === 'username' ? strtolower(trim($data['login'])) : trim($data['login']);
+        if (! Auth::attempt([$field => $login, 'password' => $data['password'], 'is_active' => true], $request->boolean('remember'))) {
+            return back()->withErrors(['login' => 'Those details do not match an active account.'])->onlyInput('login');
         }
         $request->session()->regenerate();
 

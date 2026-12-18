@@ -16,7 +16,8 @@ class AdminAccess
 
             return redirect()->route('login');
         }
-        abort_if($role === 'admin' && $user->role !== 'admin', 403);
+        abort_if($role === 'admin' && ! $user->hasRole('admin'), 403);
+        abort_if($role === 'editor' && ! $user->canEditContent(), 403);
 
         $response = $next($request);
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');

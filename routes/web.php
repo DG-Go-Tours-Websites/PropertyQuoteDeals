@@ -64,22 +64,25 @@ Route::prefix('admin')->group(function () {
             });
         });
 
-        Route::controller(Admin\MediaController::class)->prefix('media')->name('media.')->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::post('/', 'store')->name('store');
-            Route::delete('/{media}', 'destroy')->name('destroy');
-        });
+        // Website content: administrators and editors. Contributors work on enquiries only.
+        Route::middleware('admin:editor')->group(function () {
+            Route::controller(Admin\MediaController::class)->prefix('media')->name('media.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::delete('/{media}', 'destroy')->name('destroy');
+            });
 
-        // Services, categories, areas, pages, testimonials, FAQs, companies, users.
-        Route::controller(Admin\ResourceController::class)->prefix('manage/{resource}')->name('resource.')->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/create', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::get('/{id}/edit', 'edit')->name('edit');
-            Route::put('/{id}', 'update')->name('update');
-            Route::delete('/{id}', 'destroy')->name('destroy');
-            Route::post('/{id}/toggle/{field}', 'toggle')->name('toggle');
-            Route::post('/{id}/move/{direction}', 'move')->name('move');
+            // Services, categories, areas, pages, testimonials, FAQs, companies (users: administrators only).
+            Route::controller(Admin\ResourceController::class)->prefix('manage/{resource}')->name('resource.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{id}/edit', 'edit')->name('edit');
+                Route::put('/{id}', 'update')->name('update');
+                Route::delete('/{id}', 'destroy')->name('destroy');
+                Route::post('/{id}/toggle/{field}', 'toggle')->name('toggle');
+                Route::post('/{id}/move/{direction}', 'move')->name('move');
+            });
         });
     });
 });
