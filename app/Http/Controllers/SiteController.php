@@ -81,13 +81,22 @@ class SiteController extends Controller
 
     public function contact()
     {
-        return $this->mainOnly() ?? view('site.contact', ['categories' => Category::published()->get()]);
+        return $this->mainOnly() ?? view('site.contact', ['categories' => Category::published()->get(), 'faqs' => $this->siteFaqs()]);
     }
 
     public function page(string $slug)
     {
-        return $this->mainOnly()
-            ?? view('site.page', ['page' => Page::where('slug', $slug)->where('is_published', true)->firstOrFail()]);
+        return $this->mainOnly() ?? $this->pageView($slug);
+    }
+
+    private function pageView(string $slug)
+    {
+        $page = Page::where('slug', $slug)->where('is_published', true)->firstOrFail();
+
+        // The About page has its own layout; its opening text still comes from the admin.
+        return $slug === 'about'
+            ? view('site.about', ['page' => $page, 'categories' => Category::published()->get(), 'faqs' => $this->siteFaqs()])
+            : view('site.page', ['page' => $page]);
     }
 
     /** One sitemap per host, listing only that host's indexable URLs. */

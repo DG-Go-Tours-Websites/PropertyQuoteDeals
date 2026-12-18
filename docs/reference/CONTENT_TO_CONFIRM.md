@@ -41,3 +41,9 @@ The home page shows "Rated 4.9/5 by 520+ Homeowners" and named reviews, one of w
 ## Optional page sections (Admin, Settings)
 
 - [ ] Checks done before a company joins, areas covered, and who is behind the business, with a photo. Each section stays hidden until filled in.
+
+## About and Contact pages
+
+- [ ] About: "What we don't do" says we don't share a request with more than the companies we match. Confirm that is how staff work, and that the Privacy Policy says the same.
+- [ ] About and Contact use only claims already on the site (free, no obligation, up to 3 local companies, you choose). No reviews, numbers or guarantees were added. Add your own story, photo and years in business in Settings > Page sections (Who is behind the business) when you can back them up.
+- [ ] Contact: add a real phone, email and call-back wording in Settings so "Prefer to talk first?" and the response-time line appear.
