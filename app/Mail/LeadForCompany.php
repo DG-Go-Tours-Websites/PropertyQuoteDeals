@@ -13,7 +13,11 @@ class LeadForCompany extends Mailable implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Enquiry $enquiry) {}
+    public function __construct(public Enquiry $enquiry)
+    {
+        // Sent straight away: the host runs no queue worker, so a queued email would never leave.
+        $this->onConnection('sync');
+    }
 
     public function envelope(): Envelope
     {

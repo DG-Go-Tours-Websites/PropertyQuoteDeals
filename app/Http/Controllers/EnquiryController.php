@@ -73,10 +73,8 @@ class EnquiryController extends Controller
             rescue(fn () => Mail::to($enquiry->email)->queue(new EnquiryReceived($enquiry)));
         }
         if ($enquiry->crm_status === 'pending') {
-            // A block body, so the job is dispatched inside rescue() and not after it returns.
-            rescue(function () use ($enquiry) {
-                SyncEnquiryToGhl::dispatch($enquiry->id);
-            });
+            // Sent right after the page is shown, so it works with no queue worker. A failure is kept on the lead and can be retried in the admin.
+            app()->terminating(fn () => rescue(fn () => SyncEnquiryToGhl::dispatchSync($enquiry->id)));
         }
 
         // Backup log: written after the page is sent, so it works with no queue worker and never slows the visitor.
