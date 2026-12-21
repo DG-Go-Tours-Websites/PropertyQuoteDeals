@@ -22,6 +22,13 @@
         'Septic Tank Emptying' => ['septic', 'Septic tank'], 'Grease Trap Cleaning' => ['kitchen', 'Grease trap (business)'],
         'Rats & Mice' => ['pest-rat', 'Rats'], 'Wasps & Wasp Nests' => ['pest-wasp', 'Wasps'], 'Ants' => ['pest-ant', 'Ants'],
         'Bed Bugs & Fleas' => ['pest-bedbug', 'Bed bugs'], 'Cockroaches & Silverfish' => ['pest-cockroach', 'Cockroaches'],
+        'Wheelchair Platform Stairlifts' => ['job-stairlift-platform', 'Wheelchair platform stairlift (the wheelchair stays on the platform)'],
+        'Stairlifts for Wheelchair Users' => ['job-stairlift-transfer', 'Stairlift for a wheelchair user who transfers to a seat'],
+        'Straight Stairlifts' => ['job-stairlift-straight', null], 'Curved Stairlifts' => ['job-stairlift-curved', null],
+        'Outdoor Stairlifts and Step Lifts' => ['job-stairlift-outdoor', null], 'Seated Stairlifts' => ['job-stairlift-seated', 'Seated stairlift'],
+        'Bath to Wet Room Conversions' => ['job-wetroom-bath', 'Bath to a wet room'], 'Shower to Wet Room Conversions' => ['job-wetroom-shower', 'Shower or shower tray to a wet room'],
+        'Accessible Wet Rooms' => ['job-wetroom-accessible', null], 'Whole Bathroom Wet Rooms' => ['job-wetroom-whole', 'Whole bathroom'],
+        'Downstairs Wet Rooms' => ['job-wetroom-downstairs', 'Downstairs toilet or utility room'], 'Waterproofing and Tiling' => ['job-wetroom-tiling', null],
     ];
     [$pictured, $listed] = collect($c['cards'])->partition(fn ($item) => isset($jobs[$item['title']]));
 @endphp
