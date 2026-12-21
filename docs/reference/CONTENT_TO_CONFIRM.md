@@ -57,3 +57,5 @@ The home page shows "Rated 4.9/5 by 520+ Homeowners" and named reviews, one of w
 - [ ] No photos for these two services yet. The hero uses the shared family photo and the home page uses icon tiles. Add real photos (not stock models passed off as customers) when you have them.
 - [ ] Partner companies for stairlifts and wet rooms: none added yet, so leads cannot be sent on until some are.
 - [ ] The doc says "Property Quote Deal"; the site uses "Property Quote Deals" everywhere.
+
+- Stairlift and wetroom photos (`public/images/stairlift-*.webp`, `wetroom-*.webp`) are AI-generated stand-ins, not real installs. Replace them with real photos when available and do not present them as completed jobs.
