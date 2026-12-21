@@ -96,11 +96,11 @@
 
     @php($menu = ['Home' => Site::main()] + $categories->mapWithKeys(fn ($c) => [($c->content['nav_label'] ?? $c->name) => $c->url()])->all() + ['FAQs' => url('/faqs'), 'About' => Site::main('about'), 'Contact' => Site::main('contact')])
     <header class="sticky top-0 z-30 border-b border-line bg-white">
-        <div class="wrap !max-w-7xl flex items-center justify-between gap-3 py-2.5 xl:gap-6">
+        <div class="wrap !max-w-7xl flex items-center justify-between gap-3 py-2.5 xl:gap-4 2xl:gap-6">
             <a href="{{ Site::main() }}" class="shrink-0"><x-logo /><span class="sr-only">{{ $brand }} home</span></a>
-            <nav aria-label="Main" class="hidden lg:flex items-center gap-1 text-sm font-medium text-navy">
+            <nav aria-label="Main" class="hidden xl:flex items-center gap-0.5 whitespace-nowrap text-sm font-medium text-navy">
                 @foreach ($menu as $label => $href)
-                    <a href="{{ $href }}" @class(['rounded-full px-2.5 py-2.5 hover:bg-mist xl:px-3', 'bg-mist font-bold' => ($current?->content['nav_label'] ?? $current?->name) === $label]) @if (($current?->content['nav_label'] ?? $current?->name) === $label) aria-current="page" @endif>{{ $label }}</a>
+                    <a href="{{ $href }}" @class(['rounded-full px-2.5 py-2.5 hover:bg-mist 2xl:px-3', 'bg-mist font-bold' => ($current?->content['nav_label'] ?? $current?->name) === $label]) @if (($current?->content['nav_label'] ?? $current?->name) === $label) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
             <div class="flex items-center gap-2">
@@ -111,13 +111,13 @@
                 @else
                     <button type="button" class="btn-accent !min-h-11 !px-4 !py-2 !text-sm whitespace-nowrap" @click="modal = true"><span>Get <span class="hidden sm:inline">My Free </span>Quotes</span> <x-icon name="arrow" class="hidden size-4 sm:block" /></button>
                 @endif
-                <button type="button" class="lg:hidden rounded-ui border border-line p-2 min-h-11 min-w-11 text-navy" @click="menu = !menu" :aria-expanded="menu" aria-controls="mobile-menu">
+                <button type="button" class="xl:hidden rounded-ui border border-line p-2 min-h-11 min-w-11 text-navy" @click="menu = !menu" :aria-expanded="menu" aria-controls="mobile-menu">
                     <span class="sr-only">Menu</span>
                     <svg class="size-6 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                 </button>
             </div>
         </div>
-        <nav id="mobile-menu" aria-label="Mobile" class="lg:hidden border-t border-line" x-show="menu" x-cloak>
+        <nav id="mobile-menu" aria-label="Mobile" class="xl:hidden border-t border-line" x-show="menu" x-cloak>
             <div class="wrap flex flex-col divide-y divide-line py-2 text-lg text-navy">
                 @foreach ($menu as $label => $href)<a class="py-4" href="{{ $href }}">{{ $label }}</a>@endforeach
                 @if ($phone)<a class="py-4 font-bold" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">Call {{ $phone }}</a>@endif
