@@ -144,11 +144,8 @@ return [
             'services_heading' => 'Stairlift Jobs Our Companies Can Help With',
             'cards' => [
                 $card('Wheelchair Platform Stairlifts', "A platform carries the wheelchair up and down the stairs, so the user doesn't need to transfer."),
-                $card('Stairlifts for Wheelchair Users', 'For people who use a wheelchair but can move to a seat on the stairlift, with a chair kept at each end.'),
                 $card('Straight Stairlifts', 'For a staircase with no bends or turns.'),
                 $card('Curved Stairlifts', 'Made to fit stairs with bends, turns or landings.'),
-                $card('Outdoor Stairlifts and Step Lifts', 'Lifts for steps at the front or back of the house.'),
-                $card('Seated Stairlifts', 'Not sure what you need? Choose "Not sure" on the form and the companies will advise you.'),
             ],
             'also' => 'Also: moving or removing an old stairlift · Reconditioned stairlifts',
             'steps' => [
