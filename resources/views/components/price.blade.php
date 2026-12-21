@@ -1,7 +1,21 @@
 @props(['heading', 'text', 'accent' => null])
 {{-- What drives the price. No figures here: the text field in Admin carries any a company can support. --}}
 @php
-    $factors = $accent === 'drain' ? [
+    $factors = match ($accent) {
+        'stairlift' => [
+            ['stairs', 'The stairs', 'Straight, curved, with a landing or outdoors: each is a different job.'],
+            ['plus', 'The type of lift', 'Platform lifts, wheelchair-user stairlifts and seated stairlifts differ.'],
+            ['pin', 'Space', 'How much room there is at the top and bottom.'],
+            ['home', 'Inside or outside', 'Outdoor lifts have different needs.'],
+        ],
+        'wetroom' => [
+            ['home', 'The room', 'Its size and whether it is upstairs or downstairs.'],
+            ['pin', 'Floor and drainage', 'Older floors and upstairs rooms can cost more.'],
+            ['plus', 'Tiles and fittings', 'The finish and fittings you choose.'],
+            ['clock', 'Timing', 'How soon you want the work done.'],
+        ],
+        default => null,
+    } ?? ($accent === 'drain' ? [
         ['warning', 'The problem', 'A slow sink and a collapsed pipe are very different jobs.'],
         ['pin', 'Access', 'How easy the drain is to reach.'],
         ['clock', 'Timing', 'Emergency call-outs can cost more.'],
@@ -11,7 +25,7 @@
         ['plus', 'How far it has spread', 'A few ants and a full infestation are different jobs.'],
         ['home', 'The property', 'Its size and the number of rooms.'],
         ['repeat', 'Number of visits', 'Some problems need more than one.'],
-    ];
+    ]);
     [$intro, $rest] = array_pad(preg_split('/\R{2,}/', trim($text), 2), 2, '');
 @endphp
 <section class="section">

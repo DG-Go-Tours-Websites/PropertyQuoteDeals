@@ -58,6 +58,29 @@ class SiteTest extends TestCase
         return $this->from(self::PEST.'/')->post(self::PEST.'/enquiry/pest-control', $payload);
     }
 
+    public function test_the_stairlift_and_wetroom_sites_work_end_to_end(): void
+    {
+        $this->captcha();
+        Mail::fake();
+
+        $stair = $this->get('http://stairlifts.localhost/')->assertOk()->assertSee('Wheelchair Stairlift Quotes Ireland')->assertSee('Need a wet room too?')->assertSee('Do you own the home?', false);
+        $this->assertSame(1, substr_count($stair->getContent(), '<h1'));
+        $this->get('http://wetrooms.localhost/')->assertOk()->assertSee('Wetroom Conversion Quotes Ireland')->assertSee('Need a stairlift too?');
+        $this->get('http://localhost/')->assertOk()->assertSee('Wheelchair Stairlifts')->assertSee('Wetroom Conversions');
+
+        $this->from('http://stairlifts.localhost/')->post('http://stairlifts.localhost/enquiry/wheelchair-stairlifts', $this->payload([
+            'problem' => 'Seated stairlift', 'property_type' => 'I own it', 'urgency' => 'In the next month',
+            'answers' => ['stairs_type' => 'Curved', 'steps' => '10 to 15', 'who_uses' => 'Can transfer to a seat', 'inside_outside' => 'Inside'],
+        ]))->assertRedirect('http://stairlifts.localhost/thank-you');
+        $this->from('http://wetrooms.localhost/')->post('http://wetrooms.localhost/enquiry/wetroom-conversions', $this->payload([
+            'problem' => 'Bath to a wet room', 'property_type' => 'I own it', 'urgency' => 'Just getting prices',
+            'answers' => ['who_for' => 'General upgrade', 'bathroom_floor' => 'Upstairs', 'room_size' => 'Medium (3 to 5 m²)', 'grant' => 'Thinking about it'],
+        ]))->assertRedirect('http://wetrooms.localhost/thank-you');
+
+        $this->assertSame(['Wetroom Conversions', 'Wheelchair Stairlifts'], Enquiry::with('category')->get()->map(fn ($e) => $e->category->name)->sort()->values()->all());
+        $this->post('http://stairlifts.localhost/enquiry/wheelchair-stairlifts', $this->payload(['problem' => 'Rats']))->assertSessionHasErrors('problem');
+    }
+
     public function test_each_host_serves_its_own_page_with_one_h1(): void
     {
         foreach (['http://localhost/' => 'Get Up to 3 Free Quotes', self::PEST.'/' => 'Got Pests?', self::DRAIN.'/' => 'Blocked Drain?'] as $url => $heading) {

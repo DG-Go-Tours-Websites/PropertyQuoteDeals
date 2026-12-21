@@ -1,13 +1,18 @@
 @php
     $c = $category->content;
-    $other = \App\Models\Category::published()->whereKeyNot($category->id)->first();
+    $other = (isset($c['cross_slug']) ? \App\Models\Category::published()->where('slug', $c['cross_slug'])->first() : null)
+        ?? \App\Models\Category::published()->whereKeyNot($category->id)->first();
     $schema = [['@context' => 'https://schema.org', '@type' => 'Service', 'name' => $category->name.' quote matching', 'serviceType' => $category->name, 'areaServed' => 'IE', 'url' => $category->url(),
         'provider' => ['@type' => 'Organization', 'name' => \App\Models\Setting::get('brand_name'), 'url' => \App\Support\Site::main()]]];
     if ($faqs->isNotEmpty()) {
         $schema[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $faqs->map(fn ($f) => ['@type' => 'Question', 'name' => $f->question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f->answer]])->all()];
     }
     $drain = $category->accent === 'drain';
-    $heroAlt = $drain ? 'A plumber’s hands tightening a pipe fitting' : 'A technician in a protective suit treating a living room';
+    $heroAlt = match ($category->accent) {
+        'drain' => 'A plumber’s hands tightening a pipe fitting',
+        'pest' => 'A technician in a protective suit treating a living room',
+        default => 'A family at home in the garden',
+    };
     // Job card title => [photo, form answer it selects]. A card without a photo is listed as text.
     $jobs = [
         'Drain Unblocking' => ['plughole', 'Blocked sink, bath or shower'], 'Drain Cleaning & Jetting' => ['rain-drain', null],
@@ -19,7 +24,7 @@
     [$pictured, $listed] = collect($c['cards'])->partition(fn ($item) => isset($jobs[$item['title']]));
 @endphp
 <x-layout :title="$category->seo_title ?: $c['h1']" :description="$category->seo_description" :canonical="$category->url()" :schema="$schema" :has-form="true">
-    <x-hero-quiz :base="$category->image ?: 'images/home-hero'" :alt="$heroAlt" :focus="$drain ? '60% 50%' : '65% 25%'">
+    <x-hero-quiz :base="$category->image ?: 'images/home-hero'" :alt="$heroAlt" :focus="$category->image ? ($drain ? '60% 50%' : '65% 25%') : '50% 40%'">
         <h1 class="text-sm font-bold uppercase tracking-widest !text-white/80 sm:text-base">{{ $c['h1'] }}</h1>
         <h2 class="mt-3 !text-[1.9rem] !text-white sm:!text-5xl">{{ $c['headline'] ?: $c['h1'] }}</h2>
         <p class="mt-4 hidden text-lg leading-8 text-white/85 sm:block">{{ $c['subheading'] }}</p>
@@ -34,7 +39,7 @@
 
     <x-points :items="$c['points']" />
 
-    <x-jobs :heading="$c['services_heading']" :intro="$c['intro']" :pictured="$pictured" :listed="$listed" :jobs="$jobs" :services="$services" :also="$c['also'] ?? null" :drain="$drain" />
+    <x-jobs :heading="$c['services_heading']" :intro="$c['intro']" :pictured="$pictured" :listed="$listed" :jobs="$jobs" :services="$services" :also="$c['also'] ?? null" :drain="$drain || ! in_array($category->accent, ['pest'], true)" />
 
     <x-coverage />
 

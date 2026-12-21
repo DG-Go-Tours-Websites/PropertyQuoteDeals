@@ -15,6 +15,8 @@
         @case('form')<path d="M4 5h16v11H4zM2 19h20"/>@break
         @case('people')<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14c2 .8 3 3 3 6"/>@break
         @case('phone')<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>@break
+        @case('stairs')<path d="M3 20h5v-4h4v-4h4V8h5M3 20h18"/><circle cx="6" cy="9" r="1.700"/><path d="M6 11v3"/>@break
+        @case('shower')<path d="M5 20V8a4 4 0 0 1 4-4h2M11 4a6 6 0 0 1 6 6H8a6 6 0 0 1 3-6M9 14v.01M12 15v.01M15 14v.01M10.500 18v.01M13.500 18v.01"/>@break
         @case('chat')<path d="M4 5h16v11H9l-5 4z"/>@break
         @default<path d="m5 13 4 4L19 7"/>
     @endswitch

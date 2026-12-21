@@ -14,7 +14,11 @@
             <div class="mt-5 grid grid-cols-2 gap-3">
                 @foreach ($categories as $c)
                     <a class="tile theme-{{ $c->accent }}" href="{{ $c->url() }}#quote">
-                        <x-picture :base="$c->accent === 'drain' ? 'images/plughole' : 'images/pest-wasp'" alt="" sizes="16rem" :eager="true" class="aspect-square w-full object-cover" />
+                        @if (in_array($c->accent, ['drain', 'pest'], true))
+                            <x-picture :base="$c->accent === 'drain' ? 'images/plughole' : 'images/pest-wasp'" alt="" sizes="16rem" :eager="true" class="aspect-square w-full object-cover" />
+                        @else
+                            <span class="grid aspect-square w-full place-items-center" style="background: var(--accent-tint); color: var(--accent-text)"><x-icon :name="$c->content['icon'] ?? 'home'" class="size-16 sm:size-20" /></span>
+                        @endif
                         <span class="flex items-center justify-center gap-1.5 px-2 py-3 text-sm font-bold sm:text-base" style="background: var(--accent); color: var(--accent-ink)">{{ $c->name }} <x-icon name="arrow" class="size-4" /></span>
                     </a>
                 @endforeach
@@ -30,7 +34,11 @@
             <div class="mt-8 grid gap-6 md:grid-cols-2">
                 @foreach ($categories as $c)
                     <article class="theme-{{ $c->accent }} lift flex flex-col overflow-hidden rounded-panel border border-line">
-                        <a href="{{ $c->url() }}" tabindex="-1" aria-hidden="true" class="photo block aspect-[16/9] !rounded-none"><x-picture :base="$c->accent === 'drain' ? 'images/sink-water' : 'images/pest-wasp'" alt="" sizes="(min-width: 768px) 50vw, 100vw" /></a>
+                        @if (in_array($c->accent, ['drain', 'pest'], true))
+                            <a href="{{ $c->url() }}" tabindex="-1" aria-hidden="true" class="photo block aspect-[16/9] !rounded-none"><x-picture :base="$c->accent === 'drain' ? 'images/sink-water' : 'images/pest-wasp'" alt="" sizes="(min-width: 768px) 50vw, 100vw" /></a>
+                        @else
+                            <a href="{{ $c->url() }}" tabindex="-1" aria-hidden="true" class="grid aspect-[16/9] place-items-center" style="background: var(--accent-tint); color: var(--accent-text)"><x-icon :name="$c->content['icon'] ?? 'home'" class="size-24" /></a>
+                        @endif
                         <div class="flex flex-1 flex-col items-start border-t-8 p-6" style="border-color: var(--accent)">
                             <h3 class="!text-2xl">{{ $c->name }}</h3>
                             <p class="mt-2 text-muted">{{ $c->content['card_text'] }}</p>

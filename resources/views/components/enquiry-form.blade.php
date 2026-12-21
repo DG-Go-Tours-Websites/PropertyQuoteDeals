@@ -63,7 +63,7 @@
                     <x-choices :legend="$q['label']" :name="'answers['.$q['key'].']'" :options="$q['options']" :required="$q['required']" />
                 @endforeach
             @elseif ($name === 'property')
-                <x-choices legend="Type of property" name="property_type" :options="$form['property_types']" />
+                <x-choices :legend="$form['property_label'] ?? 'Type of property'" name="property_type" :options="$form['property_types']" />
                 <x-choices legend="How urgent is it?" name="urgency" :options="$form['urgencies']" />
                 @if ($form['safety_note'] ?? null)<p class="rounded-ui bg-mist p-3 text-sm font-medium">{{ $form['safety_note'] }}</p>@endif
             @elseif ($name === 'location')

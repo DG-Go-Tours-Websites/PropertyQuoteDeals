@@ -2,7 +2,7 @@
 @props(['legend', 'options', 'theme'])
 @php
     // Form answer => [photo, short label]
-    $tiles = array_filter($theme === 'drain' ? [
+    $tiles = in_array($theme, ['stairlift', 'wetroom'], true) ? [] : array_filter($theme === 'drain' ? [
         'Blocked sink, bath or shower' => ['plughole', 'Sink or bath'],
         'Blocked outside drain or gully' => ['drain-grate', 'Outside drain'],
         'CCTV drain survey' => ['rain-drain', 'CCTV survey'],
@@ -18,10 +18,11 @@
         'Mice' => ['pest-rat', 'Mice'],
     ], fn ($value) => in_array($value, $options, true), ARRAY_FILTER_USE_KEY);
     $others = array_values(array_diff($options, array_keys($tiles)));
+    $plain = ! $tiles;
 @endphp
 <fieldset>
     <legend class="label !mb-3 !text-lg">{{ $legend }} <span class="text-danger" aria-hidden="true">*</span></legend>
-    <div class="grid grid-cols-3 gap-2">
+    <div @class(['grid grid-cols-3 gap-2', 'hidden' => $plain])>
         @foreach ($tiles as $value => [$photo, $label])
             <label class="tile" @pointerdown="tapped = true">
                 <input class="sr-only" type="radio" name="problem" value="{{ $value }}" required @checked(old('problem') === $value) @change="picked()">
@@ -30,7 +31,13 @@
             </label>
         @endforeach
     </div>
-    @if ($others)
+    @if ($others && $plain)
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            @foreach ($others as $option)
+                <label class="chip" @pointerdown="tapped = true"><input class="sr-only" type="radio" name="problem" value="{{ $option }}" required @checked(old('problem') === $option) @change="picked()"> {{ $option }}</label>
+            @endforeach
+        </div>
+    @elseif ($others)
         <details class="mt-2" @if (in_array(old('problem'), $others, true)) open @endif>
             <summary class="flex min-h-11 cursor-pointer items-center justify-center rounded-ui border border-dashed border-[#b9bdc9] text-sm font-semibold text-navy">Something else</summary>
             <div class="mt-2 grid grid-cols-2 gap-2">

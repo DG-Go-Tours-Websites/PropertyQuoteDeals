@@ -47,3 +47,13 @@ The home page shows "Rated 4.9/5 by 520+ Homeowners" and named reviews, one of w
 - [ ] About: "What we don't do" says we don't share a request with more than the companies we match. Confirm that is how staff work, and that the Privacy Policy says the same.
 - [ ] About and Contact use only claims already on the site (free, no obligation, up to 3 local companies, you choose). No reviews, numbers or guarantees were added. Add your own story, photo and years in business in Settings > Page sections (Who is behind the business) when you can back them up.
 - [ ] Contact: add a real phone, email and call-back wording in Settings so "Prefer to talk first?" and the response-time line appear.
+
+## Wheelchair Stairlifts and Wetroom Conversions (new sites)
+
+- [ ] Subdomains `stairlifts.` and `wetrooms.` must be created in Hostinger (DNS and SSL) and pointed at the app, like the other two.
+- [ ] "From €2,300 + VAT" for seated straight stairlifts is "one company's advertised price" (from the supplied copy). Confirm which company, that it is current, and that they agree to its use.
+- [ ] Grant and VAT-refund wording (Housing Adaptation Grant, Mobility Aids Grant, Housing Aid for Older People, VAT refund on aids) comes from the supplied copy. Have it checked against current Department of Housing and Revenue guidance before launch.
+- [ ] "Companies usually visit and survey first", "We check every company before it joins" and "vetted" need to be true for these partner companies too.
+- [ ] No photos for these two services yet. The hero uses the shared family photo and the home page uses icon tiles. Add real photos (not stock models passed off as customers) when you have them.
+- [ ] Partner companies for stairlifts and wet rooms: none added yet, so leads cannot be sent on until some are.
+- [ ] The doc says "Property Quote Deal"; the site uses "Property Quote Deals" everywhere.

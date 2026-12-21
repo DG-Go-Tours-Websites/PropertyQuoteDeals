@@ -29,7 +29,8 @@ class ContentSeeder extends Seeder
             $category = Category::firstOrCreate(['slug' => $data['slug']], $data);
             $ids[$key] = $category->id;
 
-            foreach (require __DIR__."/data/{$key}_services.php" as $i => $service) {
+            $servicesFile = __DIR__."/data/{$key}_services.php";
+            foreach (file_exists($servicesFile) ? require $servicesFile : [] as $i => $service) {
                 [$image, $alt] = (require __DIR__.'/data/service_images.php')[$service['slug']] ?? [null, null];
                 $category->services()->firstOrCreate(['slug' => $service['slug']], $service + ['sort' => $i, 'is_published' => false, 'image' => $image, 'image_alt' => $alt]);
             }

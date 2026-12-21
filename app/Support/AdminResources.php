@@ -64,7 +64,7 @@ class AdminResources
                     self::f('name', 'Name', 'text', 'required|max:120'),
                     $slug('categories'),
                     self::f('subdomain', 'Subdomain', 'text', ['required', 'regex:/^[a-z0-9-]{2,40}$/', 'not_in:www,admin,mail', Rule::unique('categories')->ignore($record?->id)], help: 'The site address, e.g. "pestcontrol". DNS must point to this server.'),
-                    self::f('accent', 'Colour', 'select', 'required|in:pest,drain', ['pest' => 'Green', 'drain' => 'Lemon yellow']),
+                    self::f('accent', 'Colour', 'select', 'required|in:pest,drain,stairlift,wetroom', ['pest' => 'Lemon yellow', 'drain' => 'Green', 'stairlift' => 'Blue', 'wetroom' => 'Teal']),
                     self::f('image', 'Hero image', 'image', 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192'),
                     self::f('content.h1', 'Page heading (H1)', 'text', 'required|max:120'),
                     self::f('content.headline', 'Headline', 'text', 'required|max:160', help: 'The large headline under the page heading.'),
