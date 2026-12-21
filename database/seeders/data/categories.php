@@ -124,7 +124,7 @@ return [
         'name' => 'Wheelchair Stairlifts', 'slug' => 'wheelchair-stairlifts', 'subdomain' => 'stairlifts', 'accent' => 'stairlift', 'sort' => 3,
         'seo_title' => 'Wheelchair Stairlift Quotes Ireland | Up to 3 Free Quotes',
         'seo_description' => 'Need a stairlift for a wheelchair? Get up to 3 free quotes from local companies covering Mullingar, Westmeath, the Midlands and across Ireland.',
-        'image' => null,
+        'image' => 'images/stairlift-hero',
         'content' => [
             'icon' => 'stairs', 'nav_label' => 'Stairlifts', 'cross_slug' => 'wetroom-conversions',
             'card_text' => 'Platform lifts and stairlifts for wheelchair users, plus seated stairlifts.',
@@ -183,7 +183,7 @@ return [
         'name' => 'Wetroom Conversions', 'slug' => 'wetroom-conversions', 'subdomain' => 'wetrooms', 'accent' => 'wetroom', 'sort' => 4,
         'seo_title' => 'Wetroom Conversion Quotes Ireland | Up to 3 Free Quotes',
         'seo_description' => 'Want a wet room? Get up to 3 free quotes from local companies covering Mullingar, Westmeath, the Midlands and across Ireland.',
-        'image' => null,
+        'image' => 'images/wetroom-hero',
         'content' => [
             'icon' => 'shower', 'nav_label' => 'Wetrooms', 'cross_slug' => 'wheelchair-stairlifts',
             'card_text' => 'Level-access wet rooms to replace your bath or shower.',

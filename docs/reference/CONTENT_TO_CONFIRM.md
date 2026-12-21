@@ -59,3 +59,5 @@ The home page shows "Rated 4.9/5 by 520+ Homeowners" and named reviews, one of w
 - [ ] The doc says "Property Quote Deal"; the site uses "Property Quote Deals" everywhere.
 
 - Stairlift and wetroom photos (`public/images/stairlift-*.webp`, `wetroom-*.webp`) are AI-generated stand-ins, not real installs. Replace them with real photos when available and do not present them as completed jobs.
+- Stairlift and wetroom hero images (`public/images/stairlift-hero-*.webp`, `wetroom-hero-*.webp`) are also AI-generated stand-ins; replace with real photos when available.
+- The drain hero (`drain-hero`) is a plumber fitting a pipe, not a drain clean; consider a drain-specific photo (rodding, jetting or CCTV survey).

@@ -11,6 +11,8 @@
     $heroAlt = match ($category->accent) {
         'drain' => 'A plumber’s hands tightening a pipe fitting',
         'pest' => 'A technician in a protective suit treating a living room',
+        'stairlift' => 'A curved stairlift at the bottom of a carpeted staircase in a family home',
+        'wetroom' => 'A level-access wet room with a glass screen and fold-down shower seat',
         default => 'A family at home in the garden',
     };
     // Job card title => [photo, form answer it selects]. A card without a photo is listed as text.
@@ -24,7 +26,7 @@
     [$pictured, $listed] = collect($c['cards'])->partition(fn ($item) => isset($jobs[$item['title']]));
 @endphp
 <x-layout :title="$category->seo_title ?: $c['h1']" :description="$category->seo_description" :canonical="$category->url()" :schema="$schema" :has-form="true">
-    <x-hero-quiz :base="$category->image ?: 'images/home-hero'" :alt="$heroAlt" :focus="$category->image ? ($drain ? '60% 50%' : '65% 25%') : '50% 40%'">
+    <x-hero-quiz :base="$category->image ?: 'images/home-hero'" :alt="$heroAlt" :focus="$category->image ? (in_array($category->accent, ['stairlift', 'wetroom'], true) ? '50% 55%' : ($drain ? '60% 50%' : '65% 25%')) : '50% 40%'">
         <h1 class="text-sm font-bold uppercase tracking-widest !text-white/80 sm:text-base">{{ $c['h1'] }}</h1>
         <h2 class="mt-3 !text-[1.9rem] !text-white sm:!text-5xl">{{ $c['headline'] ?: $c['h1'] }}</h2>
         <p class="mt-4 hidden text-lg leading-8 text-white/85 sm:block">{{ $c['subheading'] }}</p>
