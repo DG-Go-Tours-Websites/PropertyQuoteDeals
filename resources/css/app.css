@@ -29,7 +29,7 @@
 /* Each site sets its accent once; components only use these variables. */
 :root, .theme-main, .theme-pest { --accent: var(--color-pest); --accent-ink: var(--color-navy); --accent-text: #6b5900; --accent-tint: #fff0ae; --cream: #fffaea; --logo: #f5c800; --accent-on-navy: var(--color-pest); }
 .theme-stairlift { --accent: var(--color-stairlift); --accent-ink: #fff; --accent-text: var(--color-stairlift); --accent-tint: #dde9f7; --cream: #f3f7fc; --logo: var(--color-stairlift); --accent-on-navy: #8fc0f0; --cta: #ff8a1f; --cta-ink: var(--color-navy); }
-.theme-wetroom { --accent: var(--color-wetroom); --accent-ink: #fff; --accent-text: var(--color-wetroom); --accent-tint: #d9eff1; --cream: #f2f9f9; --logo: var(--color-wetroom); --accent-on-navy: #7fd6dc; --cta: #ff8a1f; --cta-ink: var(--color-navy); }
+.theme-wetroom { --accent: var(--color-wetroom); --accent-ink: #fff; --accent-text: var(--color-wetroom); --accent-tint: #d9eff1; --cream: #f2f9f9; --logo: var(--color-wetroom); --accent-on-navy: #7fd6dc; --cta: #ff6b4a; --cta-ink: var(--color-navy); }
 .theme-drain { --accent: var(--color-drain); --accent-ink: #fff; --accent-text: var(--color-drain); --accent-tint: #e2f0da; --cream: #f4f9f0; --logo: var(--color-drain); --accent-on-navy: #9ccf6c; }
 
 @layer base {
