@@ -17,9 +17,9 @@
                         @if (in_array($c->accent, ['drain', 'pest'], true))
                             <x-picture :base="$c->accent === 'drain' ? 'images/plughole' : 'images/pest-wasp'" alt="" sizes="16rem" :eager="true" class="aspect-square w-full object-cover" />
                         @else
-                            <span class="grid aspect-square w-full place-items-center" style="background: var(--accent-tint); color: var(--accent-text)"><x-icon :name="$c->content['icon'] ?? 'home'" class="size-16 sm:size-20" /></span>
+                            <span class="grid aspect-square w-full place-items-center" style="background: radial-gradient(circle at 30% 20%, #fff 0, var(--accent-tint) 55%, color-mix(in srgb, var(--accent) 22%, var(--accent-tint)) 100%); color: var(--accent-text)"><span class="grid size-24 place-items-center rounded-full bg-white shadow-[0_8px_24px_-8px_rgba(15,23,42,.35)] ring-4 sm:size-28" style="--tw-ring-color: color-mix(in srgb, var(--accent) 25%, transparent)"><x-icon :name="$c->content['icon'] ?? 'home'" class="size-14 sm:size-16" /></span></span>
                         @endif
-                        <span class="flex items-center justify-center gap-1.5 px-2 py-3 text-sm font-bold sm:text-base" style="background: var(--accent); color: var(--accent-ink)">{{ $c->name }} <x-icon name="arrow" class="size-4" /></span>
+                        <span class="flex min-h-[3.25rem] items-center justify-center gap-1.5 px-2 py-3 text-center text-sm font-bold leading-tight sm:text-base" style="background: var(--accent); color: var(--accent-ink)">{{ $c->name }} <x-icon name="arrow" class="size-4" /></span>
                     </a>
                 @endforeach
             </div>
